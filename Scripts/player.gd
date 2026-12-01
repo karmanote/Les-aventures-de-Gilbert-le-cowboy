@@ -21,6 +21,8 @@ const DUREE_DASH = 0.15
 
 const VITESSE_GLISSADE = 700.0
 const DUREE_GLISSADE = 0.5
+const POUSSEE_GLISSADE = Vector2(500, -200)  # la glissade repousse les ennemis...
+const DEGATS_GLISSADE = 10                   # ...et les blesse (mets 0 pour juste repousser)
 
 const VITESSE_ROULADE = 550.0
 const DUREE_ROULADE = 0.35
@@ -39,24 +41,28 @@ const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un c
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
 
 const BALLE = preload("res://Prefabs/Bullet.tscn")
+const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 
 
 # --- Variables qui changent pendant le jeu ---
 var etat = "normal"
 var temps_dans_etat = 0.0      # depuis combien de secondes on est dans l'état actuel
 var direction_action = 1       # sens du dash / de la glissade / de la roulade (1 = droite, -1 = gauche)
-var vie = VIE_MAX
-var bouteilles = 3
+var vie = VIE_MAX               # sa confiance en lui : c'est sa barre de vie
+var bouteilles = 0              # bouteilles de whisky ramassées dans les niveaux
 var attente_esquive = 0.0
 var attente_tir = 0.0
+var temps_bras_arriere = 0.0   # tant que c'est plus grand que 0, Gilbert tend le bras derrière lui
 var temps_invincible = 0.0
 var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
+var saut_avec_elan = false     # vrai pendant un saut fait juste après un dash : il garde sa vitesse
 var a_cheval = false           # vrai quand Gilbert est monté sur El Salvador Destructor
 var point_de_depart = Vector2.ZERO
 
 
 func _ready():
 	point_de_depart = global_position
+	bouteilles = Partie.bouteilles   # on reprend les bouteilles gardées du niveau d'avant
 
 
 func _physics_process(delta):
@@ -64,15 +70,17 @@ func _physics_process(delta):
 	temps_dans_etat += delta
 	attente_esquive -= delta
 	attente_tir -= delta
+	temps_bras_arriere -= delta
 	temps_invincible -= delta
 
 	# La gravité (sauf pendant le dash)
 	if not is_on_floor() and etat != "dash":
 		velocity += get_gravity() * delta * COEF_GRAVITE
 
-	# Retoucher le sol redonne le droit à un dash en l'air
+	# Retoucher le sol redonne le droit à un dash en l'air, et termine le saut avec élan
 	if is_on_floor():
 		peut_dasher_en_lair = true
+		saut_avec_elan = false
 
 	# Ce que fait Gilbert dépend de son état
 	match etat:
@@ -105,11 +113,13 @@ func etat_normal():
 		vitesse = VITESSE_A_CHEVAL
 
 	# Courir à gauche ou à droite
+	# (sauf pendant un saut avec élan : là, Gilbert garde la vitesse du dash jusqu'à l'atterrissage)
 	var direction = Input.get_axis("ui_left", "ui_right")
-	if direction != 0:
-		velocity.x = direction * vitesse
-	else:
-		velocity.x = move_toward(velocity.x, 0, vitesse / 2)
+	if not saut_avec_elan:
+		if direction != 0:
+			velocity.x = direction * vitesse
+		else:
+			velocity.x = move_toward(velocity.x, 0, vitesse / 2)
 
 	# Sauter
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
@@ -149,7 +159,14 @@ func etat_normal():
 func etat_dash():
 	velocity = Vector2(direction_action * VITESSE_DASH, 0)
 	gerer_tir()
-	if temps_dans_etat >= DUREE_DASH:
+
+	# Dash + saut : Gilbert saute en gardant la vitesse du dash, il va beaucoup plus loin !
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = VITESSE_SAUT
+		saut_avec_elan = true
+		changer_etat("normal")
+
+	elif temps_dans_etat >= DUREE_DASH:
 		changer_etat("normal")
 
 
@@ -157,6 +174,12 @@ func etat_dash():
 func etat_glissade():
 	velocity.x = direction_action * VITESSE_GLISSADE
 	gerer_tir()
+
+	# Les ennemis percutés sont repoussés (et blessés)
+	for corps in $ZoneGlissade.get_overlapping_bodies():
+		if corps.has_method("recevoir_glissade"):
+			corps.recevoir_glissade(DEGATS_GLISSADE, Vector2(direction_action * POUSSEE_GLISSADE.x, POUSSEE_GLISSADE.y))
+
 	# À la fin, on se relève... sauf si on est encore sous un plafond
 	if temps_dans_etat >= DUREE_GLISSADE and peut_se_relever():
 		se_baisser(false)
@@ -226,7 +249,20 @@ func tirer(direction, canon):
 	get_tree().current_scene.add_child(balle)
 	balle.global_position = canon.global_position
 	$Camera2D.trigger_shake(2.0, 8.0)
-	# TODO : onomatopée "PAN !" / effet sonore façon BD
+	afficher_onomatopee("PAN !", canon.global_position + Vector2(-20, -50))
+	# TODO : effet sonore
+
+	# Tir derrière : il tend le bras vers l'arrière et tire à l'aveuglette
+	if direction == -1:
+		temps_bras_arriere = ATTENTE_ENTRE_TIRS + 0.1
+
+
+# Affiche un mot façon bande dessinée ("PAN !", "PAF !") à un endroit
+func afficher_onomatopee(mot, endroit):
+	var bulle = ONOMATOPEE.instantiate()
+	bulle.text = mot
+	get_tree().current_scene.add_child(bulle)
+	bulle.global_position = endroit
 
 
 # Le coup de pied repousse et assomme tous les ennemis dans la zone devant Gilbert
@@ -235,6 +271,12 @@ func donner_coup_de_pied():
 		if corps.has_method("recevoir_coup_de_pied"):
 			corps.recevoir_coup_de_pied(POUSSEE_COUP_DE_PIED)
 			$Camera2D.trigger_shake(8.0, 30.0)
+			afficher_onomatopee("PAF !", corps.global_position + Vector2(-30, -80))
+
+
+# Appelée par une bouteille quand Gilbert passe dessus
+func ramasser_bouteille():
+	bouteilles += 1
 
 
 # Appelée par El Salvador Destructor quand Gilbert le touche
@@ -334,6 +376,10 @@ func mettre_a_jour_apparence():
 		$Apparence.modulate.a = 0.5
 	else:
 		$Apparence.modulate.a = 1.0
+
+	# Le bras tendu vers l'arrière remplace le pistolet de devant
+	$Apparence/BrasArriere.visible = temps_bras_arriere > 0
+	$Apparence/Pistolet.visible = not $Apparence/BrasArriere.visible
 
 	# La bouteille et la botte n'apparaissent que pendant leur action
 	$Apparence/Bouteille.visible = (etat == "boire")

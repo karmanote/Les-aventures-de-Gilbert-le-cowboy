@@ -1,7 +1,7 @@
 extends Area2D
 ## Balle en plastique tirée par Gilbert. Elle va tout droit.
 
-const VITESSE = 1200.0
+const VITESSE = 600.0     # balles en plastique, assez lentes
 const DEGATS = 10
 
 var direction = 1         # 1 = devant (droite), -1 = derrière (gauche)

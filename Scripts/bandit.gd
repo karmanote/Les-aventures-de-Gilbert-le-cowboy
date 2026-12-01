@@ -62,6 +62,14 @@ func prendre_degats(degats, poussee):
 		queue_free()
 
 
+# Appelée par la glissade de Gilbert : il est repoussé, sonné un instant et blessé
+func recevoir_glissade(degats, poussee):
+	if temps_assomme > 0:
+		return  # déjà repoussé : on ne le frappe pas deux fois de suite
+	prendre_degats(degats, poussee)
+	temps_assomme = 0.5
+
+
 # Appelée par le coup de pied de Gilbert : pas de dégâts, mais il est repoussé et assommé
 func recevoir_coup_de_pied(poussee):
 	velocity = poussee

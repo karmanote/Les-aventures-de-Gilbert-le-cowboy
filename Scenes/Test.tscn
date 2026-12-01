@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://Prefabs/HUD.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
 [ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
+[ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
+[ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
 
 [node name="Test scene" type="Node2D" unique_id=41313786]
 
@@ -68,6 +70,17 @@ position = Vector2(4700, 500)
 
 [node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
 position = Vector2(2550, 504)
+
+[node name="Bouteilles" type="Node2D" parent="."]
+
+[node name="Bouteille1" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(1050, 210)
+
+[node name="Bouteille2" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(4300, 500)
+
+[node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
+position = Vector2(5550, 504)
 
 [node name="Player" parent="." instance=ExtResource("1_ko2s7")]
 position = Vector2(150, 500)

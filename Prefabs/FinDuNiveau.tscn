@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/fin_du_niveau.gd" id="1_fin"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fin"]
+size = Vector2(40, 400)
+
+[node name="FinDuNiveau" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_fin")
+
+[node name="Poteau" type="Polygon2D" parent="."]
+color = Color(0.4, 0.26, 0.12, 1)
+polygon = PackedVector2Array(-5, -40, 5, -40, 5, 32, -5, 32)
+
+[node name="Panneau" type="Polygon2D" parent="."]
+color = Color(0.6, 0.42, 0.22, 1)
+polygon = PackedVector2Array(-44, -76, 44, -76, 44, -36, -44, -36)
+
+[node name="Texte" type="Label" parent="."]
+offset_left = -44.0
+offset_top = -76.0
+offset_right = 44.0
+offset_bottom = -36.0
+theme_override_colors/font_color = Color(0.15, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 24
+text = "FIN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bravo" type="Label" parent="."]
+visible = false
+offset_left = -200.0
+offset_top = -140.0
+offset_right = 200.0
+offset_bottom = -96.0
+theme_override_colors/font_color = Color(1, 0.88, 0.1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Niveau terminé !"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -168)
+shape = SubResource("RectangleShape2D_fin")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
