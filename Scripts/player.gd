@@ -26,7 +26,9 @@ const DUREE_ROULADE = 0.35
 
 const ATTENTE_ENTRE_ESQUIVES = 0.5  # temps à attendre entre deux dashs ou roulades
 
-const DEGATS_COUP_DE_PIED = 15
+const ATTENTE_ENTRE_TIRS = 0.5  # temps à attendre entre deux tirs
+
+const POUSSEE_COUP_DE_PIED = Vector2(600, -300)  # le coup de pied ne fait pas de dégâts : il repousse
 const DUREE_COUP_DE_PIED = 0.3
 
 const VIE_MAX = 5
@@ -45,6 +47,7 @@ var direction_action = 1       # sens du dash / de la glissade / de la roulade (
 var vie = VIE_MAX
 var bouteilles = 3
 var attente_esquive = 0.0
+var attente_tir = 0.0
 var temps_invincible = 0.0
 var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
 var point_de_depart = Vector2.ZERO
@@ -58,6 +61,7 @@ func _physics_process(delta):
 	# Les compteurs de temps
 	temps_dans_etat += delta
 	attente_esquive -= delta
+	attente_tir -= delta
 	temps_invincible -= delta
 
 	# La gravité (sauf pendant le dash)
@@ -159,8 +163,11 @@ func etat_roulade():
 		changer_etat("normal")
 
 
+# Coup de pied : au sol, Gilbert s'arrête pour frapper.
+# En l'air (air kick), on ne touche pas à sa vitesse : il garde sa trajectoire.
 func etat_coup_de_pied():
-	velocity.x = move_toward(velocity.x, 0, VITESSE / 2)
+	if is_on_floor():
+		velocity.x = move_toward(velocity.x, 0, VITESSE / 2)
 	if temps_dans_etat >= DUREE_COUP_DE_PIED:
 		changer_etat("normal")
 
@@ -193,14 +200,19 @@ func direction_choisie():
 
 
 # Clic gauche = tirer devant (à droite), clic droit = tirer derrière (à gauche)
+# On peut rester appuyé : Gilbert tire une balle toutes les 0,5 seconde
 func gerer_tir():
-	if Input.is_action_just_pressed("shoot_forward"):
+	if attente_tir > 0:
+		return  # le pistolet n'est pas encore prêt
+
+	if Input.is_action_pressed("shoot_forward"):
 		tirer(1, $CanonDevant)
-	if Input.is_action_just_pressed("shoot_backward"):
+	elif Input.is_action_pressed("shoot_backward"):
 		tirer(-1, $CanonDerriere)
 
 
 func tirer(direction, canon):
+	attente_tir = ATTENTE_ENTRE_TIRS
 	var balle = BALLE.instantiate()
 	balle.direction = direction
 	get_tree().current_scene.add_child(balle)
@@ -209,11 +221,11 @@ func tirer(direction, canon):
 	# TODO : onomatopée "PAN !" / effet sonore façon BD
 
 
-# Le coup de pied touche tous les ennemis dans la zone devant Gilbert
+# Le coup de pied repousse et assomme tous les ennemis dans la zone devant Gilbert
 func donner_coup_de_pied():
 	for corps in $ZoneCoupDePied.get_overlapping_bodies():
-		if corps.has_method("prendre_degats"):
-			corps.prendre_degats(DEGATS_COUP_DE_PIED, Vector2(600, -300))
+		if corps.has_method("recevoir_coup_de_pied"):
+			corps.recevoir_coup_de_pied(POUSSEE_COUP_DE_PIED)
 			$Camera2D.trigger_shake(8.0, 30.0)
 
 
