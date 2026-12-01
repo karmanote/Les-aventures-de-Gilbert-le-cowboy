@@ -12,6 +12,7 @@ extends CharacterBody2D
 
 # --- Réglages : change les nombres pour tester ! ---
 const VITESSE = 450.0
+const VITESSE_A_CHEVAL = 900.0  # sur son poney El Salvador Destructor
 const VITESSE_SAUT = -800.0
 const COEF_GRAVITE = 2
 
@@ -50,6 +51,7 @@ var attente_esquive = 0.0
 var attente_tir = 0.0
 var temps_invincible = 0.0
 var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
+var a_cheval = false           # vrai quand Gilbert est monté sur El Salvador Destructor
 var point_de_depart = Vector2.ZERO
 
 
@@ -97,12 +99,17 @@ func changer_etat(nouvel_etat):
 # =========================================================================
 
 func etat_normal():
+	# À cheval, Gilbert va plus vite
+	var vitesse = VITESSE
+	if a_cheval:
+		vitesse = VITESSE_A_CHEVAL
+
 	# Courir à gauche ou à droite
 	var direction = Input.get_axis("ui_left", "ui_right")
 	if direction != 0:
-		velocity.x = direction * VITESSE
+		velocity.x = direction * vitesse
 	else:
-		velocity.x = move_toward(velocity.x, 0, VITESSE / 2)
+		velocity.x = move_toward(velocity.x, 0, vitesse / 2)
 
 	# Sauter
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
@@ -118,12 +125,13 @@ func etat_normal():
 		if not is_on_floor():
 			peut_dasher_en_lair = false  # le dash en l'air est utilisé
 
-	elif Input.is_action_just_pressed("slide") and is_on_floor():
+	# (pas de glissade ni de roulade à cheval !)
+	elif Input.is_action_just_pressed("slide") and is_on_floor() and not a_cheval:
 		changer_etat("glissade")
 		direction_action = direction_choisie()
 		se_baisser(true)
 
-	elif Input.is_action_just_pressed("roll") and is_on_floor() and attente_esquive <= 0:
+	elif Input.is_action_just_pressed("roll") and is_on_floor() and attente_esquive <= 0 and not a_cheval:
 		changer_etat("roulade")
 		direction_action = direction_choisie()
 		attente_esquive = ATTENTE_ENTRE_ESQUIVES
@@ -229,6 +237,14 @@ func donner_coup_de_pied():
 			$Camera2D.trigger_shake(8.0, 30.0)
 
 
+# Appelée par El Salvador Destructor quand Gilbert le touche
+func monter_sur_poney():
+	a_cheval = true
+	point_de_depart = global_position   # s'il tombe dans le vide, il revient ici, sur son poney
+	$CanonDevant.position.y = -22       # assis sur la selle, il tire de plus haut
+	$CanonDerriere.position.y = -22
+
+
 # Baissé (glissade, roulade) = petite hitbox, pour passer sous les obstacles
 func se_baisser(baisse):
 	# set_deferred = on change la collision à la fin de la frame, pas en plein calcul
@@ -306,6 +322,8 @@ func mettre_a_jour_apparence():
 		$Apparence.scale = Vector2(1, 1)
 		$Apparence.position.y = 0
 		$Apparence.rotation_degrees = 0
+		if a_cheval:
+			$Apparence.position.y = -28  # assis sur le dos du poney
 
 	# Allongé quand il est mort
 	if etat == "mort":

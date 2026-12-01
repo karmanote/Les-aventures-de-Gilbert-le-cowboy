@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Prefabs/KillZone.tscn" id="4_killzone"]
 [ext_resource type="PackedScene" path="res://Prefabs/HUD.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
+[ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
 
 [node name="Test scene" type="Node2D" unique_id=41313786]
 
@@ -35,8 +36,16 @@ taille = Vector2(1200, 128)
 position = Vector2(1950, 388)
 taille = Vector2(300, 200)
 
+[node name="Plaine1" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(3175, 600)
+taille = Vector2(1050, 128)
+
+[node name="Plaine2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(4800, 600)
+taille = Vector2(1700, 128)
+
 [node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
-position = Vector2(2700, 300)
+position = Vector2(5700, 300)
 taille = Vector2(100, 600)
 
 [node name="Ennemis" type="Node2D" parent="."]
@@ -50,6 +59,15 @@ direction = 1
 
 [node name="Bandit3" parent="Ennemis" instance=ExtResource("3_bandit")]
 position = Vector2(2400, 500)
+
+[node name="Bandit4" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(3300, 500)
+
+[node name="Bandit5" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(4700, 500)
+
+[node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
+position = Vector2(2550, 504)
 
 [node name="Player" parent="." instance=ExtResource("1_ko2s7")]
 position = Vector2(150, 500)

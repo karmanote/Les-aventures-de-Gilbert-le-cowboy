@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/poney.gd" id="1_poney"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_monture"]
+size = Vector2(100, 60)
+
+[node name="Poney" type="Node2D"]
+script = ExtResource("1_poney")
+
+[node name="Apparence" type="Node2D" parent="."]
+
+[node name="Queue" type="Polygon2D" parent="Apparence"]
+color = Color(0.15, 0.1, 0.08, 1)
+polygon = PackedVector2Array(-36, 4, -50, 8, -48, 22, -36, 12)
+
+[node name="JambesArriere" type="Polygon2D" parent="Apparence"]
+color = Color(0.93, 0.9, 0.85, 1)
+polygon = PackedVector2Array(-34, 16, -22, 16, -22, 32, -34, 32)
+
+[node name="JambesAvant" type="Polygon2D" parent="Apparence"]
+color = Color(0.93, 0.9, 0.85, 1)
+polygon = PackedVector2Array(20, 16, 32, 16, 32, 32, 20, 32)
+
+[node name="Corps" type="Polygon2D" parent="Apparence"]
+color = Color(0.93, 0.9, 0.85, 1)
+polygon = PackedVector2Array(-38, 2, 36, 2, 36, 18, -38, 18)
+
+[node name="Tete" type="Polygon2D" parent="Apparence"]
+color = Color(0.93, 0.9, 0.85, 1)
+polygon = PackedVector2Array(28, -14, 48, -14, 56, -4, 56, 4, 42, 4, 30, 10)
+
+[node name="Criniere" type="Polygon2D" parent="Apparence"]
+color = Color(0.15, 0.1, 0.08, 1)
+polygon = PackedVector2Array(24, -18, 36, -18, 32, 4, 24, 4)
+
+[node name="Oeil" type="Polygon2D" parent="Apparence"]
+color = Color(0.1, 0.1, 0.1, 1)
+polygon = PackedVector2Array(44, -10, 48, -10, 48, -6, 44, -6)
+
+[node name="ZoneMonture" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZoneMonture"]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_monture")
+
+[node name="Nom" type="Label" parent="."]
+offset_left = -160.0
+offset_top = -56.0
+offset_right = 160.0
+offset_bottom = -28.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "El Salvador Destructor"
+horizontal_alignment = 1
+
+[connection signal="body_entered" from="ZoneMonture" to="." method="_on_zone_monture_body_entered"]
