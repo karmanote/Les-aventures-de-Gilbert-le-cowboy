@@ -46,6 +46,7 @@ var vie = VIE_MAX
 var bouteilles = 3
 var attente_esquive = 0.0
 var temps_invincible = 0.0
+var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
 var point_de_depart = Vector2.ZERO
 
 
@@ -62,6 +63,10 @@ func _physics_process(delta):
 	# La gravité (sauf pendant le dash)
 	if not is_on_floor() and etat != "dash":
 		velocity += get_gravity() * delta * COEF_GRAVITE
+
+	# Retoucher le sol redonne le droit à un dash en l'air
+	if is_on_floor():
+		peut_dasher_en_lair = true
 
 	# Ce que fait Gilbert dépend de son état
 	match etat:
@@ -102,10 +107,12 @@ func etat_normal():
 	gerer_tir()
 
 	# Les actions spéciales
-	if Input.is_action_just_pressed("dash") and attente_esquive <= 0:
+	if Input.is_action_just_pressed("dash") and attente_esquive <= 0 and (is_on_floor() or peut_dasher_en_lair):
 		changer_etat("dash")
 		direction_action = direction_choisie()
 		attente_esquive = ATTENTE_ENTRE_ESQUIVES
+		if not is_on_floor():
+			peut_dasher_en_lair = false  # le dash en l'air est utilisé
 
 	elif Input.is_action_just_pressed("slide") and is_on_floor():
 		changer_etat("glissade")
@@ -261,7 +268,7 @@ func tomber_dans_le_vide():
 func mourir():
 	vie = 0
 	changer_etat("mort")
-	await get_tree().create_timer(1.5).timeout  # on attend 1,5 seconde...
+	await get_tree().create_timer(1.5, false).timeout  # on attend 1,5 seconde (false = le chrono s'arrête pendant la pause)...
 	get_tree().reload_current_scene()           # ...et on recommence le niveau
 
 

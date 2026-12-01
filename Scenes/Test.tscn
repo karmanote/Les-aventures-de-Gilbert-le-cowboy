@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Prefabs/Bandit.tscn" id="3_bandit"]
 [ext_resource type="PackedScene" path="res://Prefabs/KillZone.tscn" id="4_killzone"]
 [ext_resource type="PackedScene" path="res://Prefabs/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
 
 [node name="Test scene" type="Node2D" unique_id=41313786]
 
@@ -57,3 +58,5 @@ position = Vector2(150, 500)
 position = Vector2(0, 1000)
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="MenuPause" parent="." instance=ExtResource("6_menupause")]

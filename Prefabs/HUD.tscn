@@ -48,19 +48,4 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
 text = "Q / D : bouger    Espace : sauter    Clic gauche : tirer devant    Clic droit : tirer derrière
-Maj : dash    Ctrl : glissade    V : roulade    F : coup de pied    E : boire"
-
-[node name="BoutonQuitter" type="Button" parent="."]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -136.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 60.0
-grow_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 22
-text = "Quitter"
-
-[connection signal="pressed" from="BoutonQuitter" to="." method="_on_bouton_quitter_pressed"]
+Maj : dash    Ctrl : glissade    V : roulade    F : coup de pied    E : boire    Échap : pause"
