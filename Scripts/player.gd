@@ -270,20 +270,30 @@ func mourir():
 # =========================================================================
 
 func mettre_a_jour_apparence():
-	# Écrasé quand il est baissé
-	if etat == "glissade" or etat == "roulade":
+	# Écrasé quand il glisse
+	if etat == "glissade":
 		$Apparence.scale = Vector2(1.2, 0.5)
 		$Apparence.position.y = 16
+		$Apparence.rotation_degrees = 0
+
+	# Roulé en boule qui tourne pendant la roulade
+	elif etat == "roulade":
+		$Apparence.scale = Vector2(0.5, 0.5)
+		$Apparence.position.y = 16
+		$Apparence.rotation_degrees += direction_action * 17  # il tourne un peu à chaque image
+
+	# Normal
 	else:
 		$Apparence.scale = Vector2(1, 1)
 		$Apparence.position.y = 0
+		$Apparence.rotation_degrees = 0
 
 	# Allongé quand il est mort
 	if etat == "mort":
 		$Apparence.rotation_degrees = -90
 
-	# À moitié transparent quand il est invincible
-	if temps_invincible > 0 or etat == "roulade":
+	# À moitié transparent quand il est invincible (après un coup)
+	if temps_invincible > 0:
 		$Apparence.modulate.a = 0.5
 	else:
 		$Apparence.modulate.a = 1.0
