@@ -27,7 +27,14 @@ const FORMATS = ["wav", "ogg", "mp3"]
 
 # Le volume, en décibels : 0 = normal, -6 = deux fois moins fort, +6 = deux fois plus fort
 const VOLUME_BRUITAGES = 0.0
-const VOLUME_MUSIQUE = -8.0   # la musique un peu moins fort, pour bien entendre les memes par-dessus
+const VOLUME_MUSIQUE = 0.0    # la musique à fond (mets un nombre négatif pour la baisser)
+
+# Le volume d'un son en particulier, en plus du volume des bruitages.
+# Un son qui n'est pas dans la liste = volume normal (0).
+const VOLUME_DE_CHAQUE_SON = {
+	"tir": -10.0,           # le revolver était trop fort
+	"tir_derriere": -10.0,
+}
 
 # La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
 # À droite : le nom du fichier de musique à jouer (dans Assets/Sons).
@@ -84,7 +91,8 @@ func _process(_delta):
 func jouer(nom, nom_de_secours = ""):
 	var son = trouver_son(nom)
 	if son == null and nom_de_secours != "":
-		son = trouver_son(nom_de_secours)
+		nom = nom_de_secours   # on joue le son de secours : c'est son volume à lui qui compte
+		son = trouver_son(nom)
 	if son == null:
 		return   # aucun fichier : on ne joue rien, et surtout on ne plante pas
 
@@ -92,7 +100,7 @@ func jouer(nom, nom_de_secours = ""):
 	# puissent se jouer en même temps. Il se supprime tout seul quand le son est fini.
 	var lecteur = AudioStreamPlayer.new()
 	lecteur.stream = son
-	lecteur.volume_db = VOLUME_BRUITAGES
+	lecteur.volume_db = VOLUME_BRUITAGES + VOLUME_DE_CHAQUE_SON.get(nom, 0.0)
 	add_child(lecteur)
 	lecteur.play()
 	lecteur.finished.connect(lecteur.queue_free)

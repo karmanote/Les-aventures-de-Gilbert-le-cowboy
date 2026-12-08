@@ -90,7 +90,8 @@ en haut de `Scripts/sons.gd`.
 ## Petits conseils
 
 - Pour la musique, prends du `.mp3` ou du `.ogg` : c'est beaucoup plus léger que le `.wav`.
-- Un meme beaucoup trop fort ? Baisse-le dans Audacity, ou change `VOLUME_BRUITAGES`
-  et `VOLUME_MUSIQUE` en haut de `Scripts/sons.gd`.
+- Un meme beaucoup trop fort ou pas assez ? Ajoute-le dans `VOLUME_DE_CHAQUE_SON`, en haut de
+  `Scripts/sons.gd` (par exemple `"tir": -10.0` : -6 = deux fois moins fort, +6 = deux fois plus fort).
+  `VOLUME_BRUITAGES` et `VOLUME_MUSIQUE` règlent tous les bruitages et toute la musique d'un coup.
 - Gilbert reste immobile **1,6 seconde** quand il boit (`DUREE_BOIRE` dans `Scripts/player.gd`).
   Si ton nouveau son `boire` est plus long ou plus court, change ce nombre aussi.
