@@ -57,6 +57,7 @@ const MUSIQUE_DE_CHAQUE_SCENE = {
 
 var lecteur_musique = AudioStreamPlayer.new()   # un seul lecteur pour la musique (une musique à la fois)
 var lecteur_mort = AudioStreamPlayer.new()      # un lecteur à part pour la musique de mort (elle continue après le niveau)
+var fondu_mort = null            # le fondu en cours de la musique de mort (null = aucun)
 var musique_en_cours = ""        # le nom de la musique qu'on entend en ce moment ("" = aucune)
 var musique_avant_pause = ""     # la musique qu'on entendait avant la pause, pour y revenir après
 var derniere_scene = null        # pour remarquer quand on change de scène
@@ -179,6 +180,8 @@ func musique_de_pause(en_pause):
 # Elle continue pendant que le niveau recommence, puis baisse doucement (voir plus bas).
 func jouer_musique_de_mort():
 	changer_musique("")   # silence pour la musique du niveau (elle repartira du début ensuite)
+	if fondu_mort != null:
+		fondu_mort.kill()   # s'il remeurt pendant le fondu d'avant, on arrête ce fondu
 	var musique = trouver_son("musique_mort")
 	if musique == null:
 		return
@@ -192,9 +195,9 @@ func jouer_musique_de_mort():
 func baisser_la_musique_de_mort():
 	if not lecteur_mort.playing:
 		return   # pas de musique de mort en ce moment : rien à faire
-	var fondu = create_tween()
-	fondu.tween_property(lecteur_mort, "volume_db", -60.0, DUREE_FONDU_MORT)   # -60 dB = on n'entend plus rien
-	fondu.tween_callback(lecteur_mort.stop)   # à la fin du fondu, on l'arrête pour de bon
+	fondu_mort = create_tween()
+	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, DUREE_FONDU_MORT)   # -60 dB = on n'entend plus rien
+	fondu_mort.tween_callback(lecteur_mort.stop)   # à la fin du fondu, on l'arrête pour de bon
 
 
 # =========================================================================
