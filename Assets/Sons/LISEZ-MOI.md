@@ -36,6 +36,9 @@ le jeu est vendu ou publié, il faudra des sons libres de droits.)
 | `aie_cactus` | Un cactus le pique (sinon : `aie`) | La chèvre qui hurle |
 | `chute` | Il tombe dans le vide | Le cri de Dingo (*Goofy holler*) |
 | `poney` | Il monte sur El Salvador Destructor | « Yeehaw! » |
+| `chute_du_poney` | Il tombe en arrière en faisant une roulade ou une glissade à cheval (sinon : `aie`) | Le « Bonk » |
+| `swap_poney` | Il met le poney sur sa tête, ou remonte dessus (sinon : `poney`) | « It's free real estate » |
+| `feu_poney` | Le poney sur sa tête crache du feu (sinon : `tir`) | Le dragon de Shrek qui rugit |
 | `tonneau` | Il ramasse un tonneau de whisky (le bonus commence) | « Skrrrah, pap pap » |
 
 ## Les ennemis et les balles

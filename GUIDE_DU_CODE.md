@@ -59,7 +59,7 @@ Les objets s'appellent entre eux avec des fonctions aux noms clairs :
 - Une balle ou un bandit appelle `prendre_degats(degats, poussee)` sur ce qu'il touche.
 - Le vide appelle `tomber_dans_le_vide()`.
 - Une bouteille appelle `ramasser_bouteille()` sur Gilbert.
-- Le poney appelle `monter_sur_poney()` sur Gilbert.
+- Le poney appelle `monter_sur_poney(poney)` sur Gilbert. Ensuite Gilbert lui parle avec `partir_tout_seul(...)`, `etre_abandonne()`, `changer_de_place()` et `bruler_les_ennemis(...)`.
 - N'importe quel script fait du bruit avec `Sons.jouer("nom")`, et change la musique avec `Sons.changer_musique("nom")`.
 - Gilbert appelle `recevoir_glissade(...)` et `recevoir_coup_de_pied(...)` sur les ennemis, et `$Camera2D.secouer(force, attenuation)` pour faire trembler l'écran.
 
@@ -73,6 +73,18 @@ La vie de Gilbert, c'est son **aura** : sa confiance en lui. Il en a **100** au 
 | Toucher un cactus | −10 | `DEGATS` dans `cactus.gd` |
 | Tomber dans le vide | −20 | `DEGATS_CHUTE` dans `player.gd` |
 | Boire une bouteille de whisky | +40 | `SOIN_WHISKY` dans `player.gd` |
+
+## El Salvador Destructor (le poney)
+
+Quand Gilbert touche son poney, il monte dessus et va deux fois plus vite. Ensuite :
+
+| Touche | Ce qui se passe |
+|---|---|
+| **V** (roulade) ou **Ctrl** (glissade) | Catastrophe : Gilbert tombe en arrière. Le poney continue tout seul, passe de l'autre côté, puis l'attend. Il suffit de le retoucher pour remonter. |
+| **X** | Gilbert descend et abandonne son poney sur place (il peut revenir le chercher). |
+| **R** | Le « swap » : Gilbert porte le poney sur sa tête. Il court à vitesse normale, et le **tir de devant** (clic gauche) fait cracher du feu au poney : ça brûle les ennemis devant, avec autant de dégâts par seconde que le revolver. Le tir de derrière reste le revolver. R encore une fois pour remonter dessus. |
+
+Les réglages sont en haut de `poney.gd` (vitesse et durée de la course tout seul) et de `player.gd` (partie « Le poney El Salvador Destructor »).
 
 ## Le bonus du tonneau de whisky
 

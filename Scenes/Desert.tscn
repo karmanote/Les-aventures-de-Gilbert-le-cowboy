@@ -342,12 +342,12 @@ horizontal_alignment = 1
 offset_left = 4950.0
 offset_top = 380.0
 offset_right = 5650.0
-offset_bottom = 430.0
+offset_bottom = 470.0
 theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
-text = "El Salvador Destructor t'attendait !"
+text = "El Salvador Destructor t'attendait !\nR : le porter sur ta tête   X : descendre"
 horizontal_alignment = 1
 
 [node name="IndiceRaccourci" type="Label" parent="Indices"]
