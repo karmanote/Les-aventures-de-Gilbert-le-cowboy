@@ -78,7 +78,7 @@ const DEGATS_CHUTE = 20        # l'aura perdue quand Gilbert tombe dans le vide 
 const DUREE_BOIRE = 1.6        # la durée du son (il boit, puis il rote)
 const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un coup
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
-const ATTENTE_APRES_MORT = 1.5 # temps avant de recommencer le niveau
+const ATTENTE_APRES_MORT = 8.0 # temps avant de recommencer le niveau (pendant ce temps, la musique de mort joue à fond)
 
 # Les choses que Gilbert fait apparaître dans le niveau (préchargées une fois pour toutes)
 

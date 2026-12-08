@@ -82,7 +82,7 @@ Un nouveau personnage dans une cinématique ? Sa voix s'appelle `voix_` + son no
 | `musique_cinematique` | La cinématique après le train | *Yakety Sax* (Benny Hill) |
 | `musique_desert` | Niveau 2, le désert | Le sifflement du *Bon, la Brute et le Truand* |
 | `musique_poney` | Dès que Gilbert monte sur son poney | *Old Town Road* |
-| `musique_mort` | Gilbert meurt : elle démarre à 0,5 s dans le fichier, coupe la musique du niveau, et s'efface doucement quand il réapparaît. Elle dure au moins 8 s en tout, dont 3 s de fondu à la fin (réglages en haut de `sons.gd`) | ✅ déjà là (*Directed by Robert B. Weide*) |
+| `musique_mort` | Gilbert meurt : elle démarre à 0,5 s dans le fichier, coupe la musique du niveau, et s'efface doucement quand il réapparaît. Elle joue à fond 8 s (`ATTENTE_APRES_MORT` dans `player.gd`), Gilbert réapparaît, puis le volume baisse pendant 3 s (réglages en haut de `sons.gd`) | ✅ déjà là (*Directed by Robert B. Weide*) |
 | `musique_bonus` | Le bonus du tonneau de whisky : **le bonus dure exactement le temps de ce fichier** | ✅ déjà là (*Man's Not Hot*, 15 s à partir de 1:40, le son baisse doucement sur les 4 dernières secondes) |
 | `musique_pause` | Pendant la pause (sinon la musique du niveau continue) | Musique d'ascenseur / Wii Shop |
 
