@@ -13,6 +13,8 @@ func _on_body_entered(body):
 		Partie.bouteilles = body.bouteilles   # on garde les bouteilles pour le niveau suivant
 		$Bravo.text = message
 		$Bravo.visible = true
+		Sons.changer_musique("")     # on coupe la musique...
+		Sons.jouer("fin_du_niveau")  # ...pour bien entendre la fanfare de victoire
 
 		# "await" = on attend ici sans bloquer le jeu (false = le chrono s'arrête pendant la pause)...
 		await get_tree().create_timer(ATTENTE_AVANT_NIVEAU_SUIVANT, false).timeout

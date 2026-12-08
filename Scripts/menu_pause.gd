@@ -12,6 +12,11 @@ func _process(_delta):
 func mettre_en_pause(oui):
 	get_tree().paused = oui   # oui = tout le jeu s'arrête (sauf ce menu)
 	visible = oui             # on affiche le menu seulement pendant la pause
+	if oui:
+		Sons.jouer("pause")
+	else:
+		Sons.jouer("reprendre")
+	Sons.musique_de_pause(oui)   # musique d'ascenseur pendant la pause (si le fichier existe)
 
 
 # Branché dans l'éditeur sur le signal "pressed" du bouton Reprendre

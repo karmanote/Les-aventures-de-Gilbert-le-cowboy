@@ -17,4 +17,4 @@ func _physics_process(_delta):
 		if corps.has_method("prendre_degats"):
 			# sign() donne 1 si Gilbert est à droite du cactus, -1 s'il est à gauche
 			var cote = sign(corps.global_position.x - global_position.x)
-			corps.prendre_degats(DEGATS, Vector2(cote * POUSSEE_X, POUSSEE_Y))
+			corps.prendre_degats(DEGATS, Vector2(cote * POUSSEE_X, POUSSEE_Y), "aie_cactus")

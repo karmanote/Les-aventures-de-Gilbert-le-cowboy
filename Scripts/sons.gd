@@ -1,0 +1,167 @@
+extends Node
+## Le gestionnaire de TOUS les sons du jeu : les bruitages et les musiques.
+##
+## C'est un "autoload" (comme Partie) : Godot le charge tout seul au lancement
+## et il ne disparaît jamais, même quand on change de niveau.
+## Du coup, n'importe quel script peut faire du bruit avec une seule ligne :
+##
+##     Sons.jouer("tir")
+##
+## Comment ça marche :
+##   - Le son "tir" est le fichier Assets/Sons/tir.wav (ou tir.ogg, ou tir.mp3).
+##   - Pour changer un son : dépose ton fichier dans Assets/Sons avec le bon nom. C'est tout !
+##   - Si le fichier n'existe pas, le jeu NE PLANTE PAS : il ne joue rien,
+##     et il écrit une fois dans la console (en bas de Godot) le nom du fichier qui manque.
+##
+## La liste de tous les noms de fichiers est dans Assets/Sons/LISEZ-MOI.md
+
+
+# =========================================================================
+# 1. LES RÉGLAGES
+# =========================================================================
+
+const DOSSIER = "res://Assets/Sons/"
+
+# Les formats qu'on accepte, dans l'ordre où on les cherche
+const FORMATS = ["wav", "ogg", "mp3"]
+
+# Le volume, en décibels : 0 = normal, -6 = deux fois moins fort, +6 = deux fois plus fort
+const VOLUME_BRUITAGES = 0.0
+const VOLUME_MUSIQUE = -8.0   # la musique un peu moins fort, pour bien entendre les memes par-dessus
+
+# La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
+# À droite : le nom du fichier de musique à jouer (dans Assets/Sons).
+# Une scène qui n'est pas dans la liste = pas de musique.
+# Pour un nouveau niveau, ajoute simplement une ligne ici !
+const MUSIQUE_DE_CHAQUE_SCENE = {
+	"Train": "musique_train",
+	"CinematiqueTrainDesert": "musique_cinematique",
+	"Desert": "musique_desert",
+	"Test": "musique_train",
+}
+
+
+# =========================================================================
+# 2. LES VARIABLES QUI CHANGENT PENDANT LE JEU
+# =========================================================================
+
+var lecteur_musique = AudioStreamPlayer.new()   # un seul lecteur pour la musique (une musique à la fois)
+var musique_en_cours = ""        # le nom de la musique qu'on entend en ce moment ("" = aucune)
+var musique_avant_pause = ""     # la musique qu'on entendait avant la pause, pour y revenir après
+var derniere_scene = null        # pour remarquer quand on change de scène
+var sons_deja_signales = {}      # les fichiers manquants déjà écrits dans la console (pour ne pas le répéter 100 fois)
+
+
+# =========================================================================
+# 3. AU DÉBUT ET À CHAQUE IMAGE
+# =========================================================================
+
+func _ready():
+	# Les sons continuent même quand le jeu est en pause (pour la musique et le menu pause)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	lecteur_musique.volume_db = VOLUME_MUSIQUE
+	add_child(lecteur_musique)
+
+
+# À chaque image, on regarde si on a changé de scène.
+# Si oui, on lance la musique de la nouvelle scène.
+func _process(_delta):
+	var scene = get_tree().current_scene
+	if scene != derniere_scene and scene != null:
+		derniere_scene = scene
+		var nom_de_la_scene = scene.scene_file_path.get_file().get_basename()   # "res://Scenes/Train.tscn" -> "Train"
+		changer_musique(MUSIQUE_DE_CHAQUE_SCENE.get(nom_de_la_scene, ""))   # "" = pas de musique pour cette scène
+
+
+# =========================================================================
+# 4. LES BRUITAGES
+# =========================================================================
+
+# Joue un bruitage une fois.
+# "nom" = le nom du fichier sans l'extension, par exemple "tir".
+# "nom_de_secours" (pas obligatoire) = le son à jouer si le premier n'existe pas.
+#   Exemple : Sons.jouer("tir_derriere", "tir") joue tir_derriere s'il existe, sinon tir.
+func jouer(nom, nom_de_secours = ""):
+	var son = trouver_son(nom)
+	if son == null and nom_de_secours != "":
+		son = trouver_son(nom_de_secours)
+	if son == null:
+		return   # aucun fichier : on ne joue rien, et surtout on ne plante pas
+
+	# On crée un petit lecteur à chaque fois, pour que plusieurs sons
+	# puissent se jouer en même temps. Il se supprime tout seul quand le son est fini.
+	var lecteur = AudioStreamPlayer.new()
+	lecteur.stream = son
+	lecteur.volume_db = VOLUME_BRUITAGES
+	add_child(lecteur)
+	lecteur.play()
+	lecteur.finished.connect(lecteur.queue_free)
+
+
+# Cherche le fichier du son dans Assets/Sons. Renvoie null s'il n'existe pas.
+func trouver_son(nom):
+	for format in FORMATS:
+		var chemin = DOSSIER + nom + "." + format
+		if ResourceLoader.exists(chemin):
+			return load(chemin)
+
+	# Pas trouvé : on le dit dans la console, mais une seule fois par son
+	if not sons_deja_signales.has(nom):
+		sons_deja_signales[nom] = true
+		print("Son manquant : dépose un fichier '" + nom + ".wav' (ou .ogg, .mp3) dans Assets/Sons pour l'entendre")
+	return null
+
+
+# =========================================================================
+# 5. LA MUSIQUE
+# =========================================================================
+
+# Lance une musique qui tourne en boucle. changer_musique("") = silence.
+# Si c'est déjà cette musique qui joue, on ne la recommence pas
+# (comme ça, la musique continue quand Gilbert meurt et que le niveau recommence).
+func changer_musique(nom):
+	if nom == musique_en_cours:
+		return
+	musique_en_cours = nom
+	lecteur_musique.stop()
+	if nom == "":
+		return
+
+	var musique = trouver_son(nom)
+	if musique == null:
+		return
+	mettre_en_boucle(musique)
+	lecteur_musique.stream = musique
+	lecteur_musique.play()
+
+
+# Dit au fichier de recommencer au début quand il est fini.
+# (Les .ogg et .mp3 ont un réglage "loop", les .wav un réglage "loop_mode")
+func mettre_en_boucle(musique):
+	if musique is AudioStreamWAV:
+		musique.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		musique.loop_end = int(musique.get_length() * musique.mix_rate)   # boucle sur tout le fichier
+	elif "loop" in musique:
+		musique.loop = true
+
+
+# Pendant la pause, on met la musique de pause (si le fichier existe).
+# Quand on reprend, on revient à la musique d'avant (celle du niveau, ou celle du poney).
+func musique_de_pause(en_pause):
+	if trouver_son("musique_pause") == null:
+		return   # pas de musique de pause : la musique du niveau continue, tout simplement
+	if en_pause:
+		musique_avant_pause = musique_en_cours
+		changer_musique("musique_pause")
+	else:
+		changer_musique(musique_avant_pause)
+
+
+# =========================================================================
+# 6. LES VOIX DES PERSONNAGES (dans les cinématiques)
+# =========================================================================
+
+# Transforme le nom d'un personnage en nom de fichier :
+# "Jack Daniel" -> "voix_jack_daniel", "El Salvador Destructor" -> "voix_el_salvador_destructor"
+func nom_de_la_voix(personnage):
+	return "voix_" + personnage.to_lower().replace(" ", "_")

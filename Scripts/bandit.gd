@@ -65,13 +65,18 @@ func toucher_gilbert():
 			corps.prendre_degats(DEGATS_CONTACT, Vector2(cote * POUSSEE_CONTACT, -POUSSEE_CONTACT))
 
 
-# Appelée par les balles de Gilbert : il perd de la vie et recule un tout petit peu
-func prendre_degats(degats, poussee):
+# Appelée par les balles de Gilbert : il perd de la vie et recule un tout petit peu.
+# (_son n'est pas utilisé ici : il est là pour que le bandit se comprenne avec Gilbert,
+#  dont la fonction prendre_degats reçoit aussi un son. "_" devant = on ne s'en sert pas.)
+func prendre_degats(degats, poussee, _son = ""):
 	vie -= degats
 	velocity = poussee
 	temps_assomme = DUREE_SONNE_BALLE
 	if vie <= 0:
+		Sons.jouer("bandit_mort")
 		queue_free()   # queue_free = on supprime le bandit du niveau
+	else:
+		Sons.jouer("bandit_touche")
 
 
 # Appelée par la glissade de Gilbert : il est repoussé, sonné un instant et blessé
@@ -90,4 +95,5 @@ func recevoir_coup_de_pied(poussee):
 
 # Appelée par le Vide
 func tomber_dans_le_vide():
+	Sons.jouer("bandit_chute", "bandit_mort")   # pas de son spécial ? on joue celui de sa mort
 	queue_free()

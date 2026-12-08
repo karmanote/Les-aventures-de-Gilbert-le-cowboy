@@ -69,12 +69,9 @@ const ATTENTE_APRES_MORT = 1.5 # temps avant de recommencer le niveau
 const BALLE = preload("res://Prefabs/Bullet.tscn")
 const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 
-# Les sons (pour en changer un, remplace le fichier dans Assets/Sons en gardant le même nom)
-const SON_TIR = preload("res://Assets/Sons/revolver.wav")
-const SON_COUP_DE_PIED = preload("res://Assets/Sons/coup_de_pied.wav")
-const SON_BOIRE = preload("res://Assets/Sons/boire.wav")
-const SON_BOUTEILLE = preload("res://Assets/Sons/ding.wav")
-const SON_AIE = preload("res://Assets/Sons/boing.wav")
+# Les sons : Gilbert les joue avec Sons.jouer("nom"), voir Scripts/sons.gd.
+# Pour en changer un, dépose un fichier avec le bon nom dans Assets/Sons
+# (la liste complète des noms est dans Assets/Sons/LISEZ-MOI.md).
 
 
 # =========================================================================
@@ -136,7 +133,10 @@ func _physics_process(delta):
 		"touche": etat_touche()
 		"mort": velocity.x = 0
 
+	var etait_en_lair = not is_on_floor()   # on le note AVANT de bouger...
 	move_and_slide()   # Godot déplace Gilbert selon "velocity", en tenant compte des murs et du sol
+	if etait_en_lair and is_on_floor():
+		Sons.jouer("atterrissage")          # ...pour savoir s'il vient de retomber par terre
 	mettre_a_jour_apparence()
 
 
@@ -169,12 +169,14 @@ func etat_normal():
 	# Sauter
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = VITESSE_SAUT
+		Sons.jouer("saut")
 
 	gerer_tir()
 
 	# Les actions spéciales (une seule à la fois : "elif" = "sinon, si...")
 	if Input.is_action_just_pressed("dash") and attente_esquive <= 0 and (is_on_floor() or peut_dasher_en_lair):
 		changer_etat("dash")
+		Sons.jouer("dash")
 		direction_action = direction_choisie()
 		attente_esquive = ATTENTE_ENTRE_ESQUIVES
 		if not is_on_floor():
@@ -183,11 +185,13 @@ func etat_normal():
 	# (pas de glissade ni de roulade à cheval !)
 	elif Input.is_action_just_pressed("slide") and is_on_floor() and not a_cheval:
 		changer_etat("glissade")
+		Sons.jouer("glissade")
 		direction_action = direction_choisie()
 		se_baisser(true)
 
 	elif Input.is_action_just_pressed("roll") and is_on_floor() and attente_esquive <= 0 and not a_cheval:
 		changer_etat("roulade")
+		Sons.jouer("roulade")
 		direction_action = direction_choisie()
 		attente_esquive = ATTENTE_ENTRE_ESQUIVES
 		se_baisser(true)
@@ -198,7 +202,7 @@ func etat_normal():
 
 	elif Input.is_action_just_pressed("drink") and bouteilles > 0 and vie < VIE_MAX and is_on_floor():
 		changer_etat("boire")
-		jouer_son(SON_BOIRE)
+		Sons.jouer("boire")
 
 
 # Dash : une poussée très rapide, même en l'air
@@ -210,6 +214,7 @@ func etat_dash():
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = VITESSE_SAUT
 		saut_avec_elan = true
+		Sons.jouer("saut_avec_elan", "saut")   # s'il n'y a pas de son spécial, on joue le saut normal
 		changer_etat("normal")
 
 	elif temps_dans_etat >= DUREE_DASH:
@@ -255,6 +260,7 @@ func etat_boire():
 	if temps_dans_etat >= DUREE_BOIRE:
 		bouteilles -= 1
 		vie = min(vie + SOIN_WHISKY, VIE_MAX)
+		Sons.jouer("aura_remontee")   # il se sent de nouveau stylé
 		changer_etat("normal")
 
 
@@ -297,10 +303,12 @@ func tirer(direction, canon):
 	balle.global_position = canon.global_position
 	$Camera2D.secouer(2.0, 8.0)   # toute petite secousse
 	afficher_onomatopee("PAN !", canon.global_position + Vector2(-20, -50))
-	jouer_son(SON_TIR)
 
 	# Tir derrière : il tend le bras vers l'arrière et tire à l'aveuglette
-	if direction == -1:
+	if direction == 1:
+		Sons.jouer("tir")
+	else:
+		Sons.jouer("tir_derriere", "tir")   # s'il n'y a pas de son spécial, on joue le tir normal
 		temps_bras_arriere = ATTENTE_ENTRE_TIRS + 0.1   # un peu plus que l'attente : le bras reste tendu si on tire en continu
 
 
@@ -312,36 +320,34 @@ func afficher_onomatopee(mot, endroit):
 	bulle.global_position = endroit
 
 
-# Joue un son. On crée un petit lecteur à chaque fois, pour que plusieurs sons
-# puissent se jouer en même temps, et il se supprime tout seul quand le son est fini.
-func jouer_son(son):
-	var lecteur = AudioStreamPlayer2D.new()
-	lecteur.stream = son
-	lecteur.pitch_scale = randf_range(0.9, 1.1)   # un peu plus aigu ou grave à chaque fois : moins répétitif
-	add_child(lecteur)
-	lecteur.play()
-	lecteur.finished.connect(lecteur.queue_free)
-
-
 # Le coup de pied repousse et assomme tous les ennemis dans la zone devant Gilbert
 func donner_coup_de_pied():
+	var a_touche_quelquun = false
 	for corps in $ZoneCoupDePied.get_overlapping_bodies():
 		if corps.has_method("recevoir_coup_de_pied"):
 			corps.recevoir_coup_de_pied(POUSSEE_COUP_DE_PIED)
 			$Camera2D.secouer(8.0, 30.0)   # secousse moyenne
 			afficher_onomatopee("PAF !", corps.global_position + Vector2(-30, -80))
-			jouer_son(SON_COUP_DE_PIED)
+			a_touche_quelquun = true
+
+	# Un seul son, même s'il touche plusieurs bandits d'un coup
+	if a_touche_quelquun:
+		Sons.jouer("coup_de_pied")
+	else:
+		Sons.jouer("coup_de_pied_rate")   # il a frappé dans le vide : la honte
 
 
 # Appelée par une bouteille quand Gilbert passe dessus
 func ramasser_bouteille():
 	bouteilles += 1
-	jouer_son(SON_BOUTEILLE)
+	Sons.jouer("bouteille")
 
 
 # Appelée par El Salvador Destructor quand Gilbert le touche
 func monter_sur_poney():
 	a_cheval = true
+	Sons.jouer("poney")
+	Sons.changer_musique("musique_poney")   # (s'il n'y a pas de fichier, la musique s'arrête juste)
 	point_de_depart = global_position   # s'il tombe dans le vide, il revient ici, sur son poney
 	$CanonDevant.position.y = HAUTEUR_CANON_A_CHEVAL
 	$CanonDerriere.position.y = HAUTEUR_CANON_A_CHEVAL
@@ -363,14 +369,16 @@ func peut_se_relever():
 # 6. LA VIE
 # =========================================================================
 
-# Appelée par les ennemis quand ils touchent Gilbert
-func prendre_degats(degats, poussee):
+# Appelée par les ennemis quand ils touchent Gilbert.
+# "son" (pas obligatoire) = le bruit qu'il fait : "aie" par défaut, le cactus envoie "aie_cactus".
+func prendre_degats(degats, poussee, son = "aie"):
 	if etat == "mort" or etat == "roulade" or temps_invincible > 0:
 		return  # pas de dégâts !
 
 	vie -= degats
 	$Camera2D.secouer(12.0, 40.0)   # grosse secousse
-	jouer_son(SON_AIE)
+	if vie > 0:
+		Sons.jouer(son, "aie")   # (s'il meurt, c'est le son de la mort qui joue à la place)
 	if vie <= 0:
 		mourir()
 	else:
@@ -385,6 +393,7 @@ func tomber_dans_le_vide():
 		return
 
 	vie -= DEGATS_CHUTE
+	Sons.jouer("chute")
 	if vie <= 0:
 		mourir()
 	else:
@@ -399,6 +408,7 @@ func tomber_dans_le_vide():
 func mourir():
 	vie = 0
 	changer_etat("mort")
+	Sons.jouer("mort")
 	# "await" = on attend ici sans bloquer le jeu (false = le chrono s'arrête pendant la pause)...
 	await get_tree().create_timer(ATTENTE_APRES_MORT, false).timeout
 	get_tree().reload_current_scene()   # ...puis on recommence le niveau

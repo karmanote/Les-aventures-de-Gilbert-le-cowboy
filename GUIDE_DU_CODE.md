@@ -11,13 +11,14 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
   - `Test.tscn` : un niveau pour essayer des choses.
 - **Prefabs/** : les morceaux qu'on pose dans les niveaux (Gilbert, un bandit, une bouteille, un wagon...).
 - **Scripts/** : le code. Chaque prefab a son script, avec le même nom.
-- **Assets/Sons/** : les sons. Pour changer un son, remplace le fichier en gardant le même nom.
+- **Assets/Sons/** : tous les sons et les musiques. Pour en ajouter ou en changer un, dépose un fichier avec le bon nom : la liste complète est dans `Assets/Sons/LISEZ-MOI.md`.
 
 ## Les scripts, du plus simple au plus long
 
 | Script | Ce qu'il fait |
 |---|---|
 | `partie.gd` | Garde les bouteilles de Gilbert d'un niveau à l'autre. |
+| `sons.gd` | Joue tous les bruitages et la musique de chaque niveau. |
 | `kill_zone.gd` | Le vide sous le niveau : ce qui tombe dedans est puni. |
 | `bouteille.gd` | Une bouteille de whisky à ramasser. |
 | `onomatopee.gd` | Les « PAN ! » et « PAF ! » qui montent et s'effacent. |
@@ -58,6 +59,7 @@ Les objets s'appellent entre eux avec des fonctions aux noms clairs :
 - Le vide appelle `tomber_dans_le_vide()`.
 - Une bouteille appelle `ramasser_bouteille()` sur Gilbert.
 - Le poney appelle `monter_sur_poney()` sur Gilbert.
+- N'importe quel script fait du bruit avec `Sons.jouer("nom")`, et change la musique avec `Sons.changer_musique("nom")`.
 - Gilbert appelle `recevoir_glissade(...)` et `recevoir_coup_de_pied(...)` sur les ennemis, et `$Camera2D.secouer(force, attenuation)` pour faire trembler l'écran.
 
 ## L'aura (la vie de Gilbert)
@@ -84,3 +86,13 @@ Pour faire une nouvelle cinématique, duplique la scène (clic droit > Dupliquer
 
 Train → cinématique → Désert → (le village, niveau 3, pas encore fait : pour l'instant le Désert recommence).
 C'est le réglage **Niveau Suivant** du panneau de fin (`FinDuNiveau`) de chaque niveau qui choisit la suite.
+
+## Les sons (tout est un meme !)
+
+Tous les sons passent par `Scripts/sons.gd`, un « autoload » comme `partie.gd` (il existe tout le temps, dans tous les niveaux).
+
+- Un script fait du bruit avec une seule ligne : `Sons.jouer("saut")`. Godot cherche alors `Assets/Sons/saut.wav`, `.ogg` ou `.mp3`.
+- Si le fichier n'existe pas, rien ne plante : on n'entend rien, et la console écrit le nom du fichier qui manque.
+- `Sons.jouer("tir_derriere", "tir")` : le deuxième nom est un son de secours, joué si le premier n'existe pas.
+- La musique de chaque niveau se règle dans `MUSIQUE_DE_CHAQUE_SCENE`, en haut de `sons.gd`.
+- La liste de tous les noms de fichiers, avec une idée de meme pour chacun, est dans `Assets/Sons/LISEZ-MOI.md`.

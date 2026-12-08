@@ -22,4 +22,6 @@ func _physics_process(delta):
 func _on_body_entered(body):
 	if body.has_method("prendre_degats"):
 		body.prendre_degats(DEGATS, Vector2(direction * RECUL.x, RECUL.y))
+	else:
+		Sons.jouer("balle_mur")   # elle a touché un mur ou le sol
 	queue_free()   # la balle disparaît, qu'elle ait touché un ennemi ou un mur

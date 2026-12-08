@@ -56,6 +56,8 @@ func _ready():
 	# Pas de bruit au début ? On saute directement aux dialogues.
 	if bruit_du_debut == "":
 		temps_bruit = DUREE_BRUIT
+	else:
+		Sons.jouer("cinematique_bruit")   # le son du "BADABOUM !"
 	$Interface/Bruit.text = bruit_du_debut
 
 	# Pas de répliques du tout ? Rien à raconter : on file au niveau suivant.
@@ -78,6 +80,8 @@ func _process(delta):
 	if temps_bruit < DUREE_BRUIT:
 		temps_bruit += delta
 		montrer_le_bruit()
+		if temps_bruit >= DUREE_BRUIT and dialogues.size() > 0:
+			jouer_la_voix()   # le bruit est fini : la première réplique peut parler
 		return
 
 	# Ensuite les dialogues
@@ -132,6 +136,19 @@ func afficher_replique(numero):
 
 	$Interface/Boite/Nom.text = nom_de_celui_qui_parle
 	$Interface/Boite/Texte.visible_characters = 0   # au début, aucune lettre n'est visible
+
+	# La voix de celui qui parle (par exemple "voix_gilbert"), sinon un son de réplique commun
+	# (Pendant le "BADABOUM !", la première réplique attend : sa voix sera jouée juste après.)
+	if temps_bruit >= DUREE_BRUIT:
+		jouer_la_voix()
+
+
+# Joue le son de la voix du personnage qui parle
+func jouer_la_voix():
+	if nom_de_celui_qui_parle == "":
+		Sons.jouer("voix_narrateur", "replique")
+	else:
+		Sons.jouer(Sons.nom_de_la_voix(nom_de_celui_qui_parle), "replique")
 
 
 # Les lettres apparaissent une par une
