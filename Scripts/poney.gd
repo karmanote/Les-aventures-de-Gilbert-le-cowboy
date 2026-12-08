@@ -3,7 +3,7 @@ extends Node2D
 ## Il attend à la fin du niveau. Quand Gilbert le touche, il monte dessus
 ## et va beaucoup plus vite. Ensuite, le poney suit Gilbert partout.
 
-var gilbert = null   # Gilbert, une fois qu'il est monté dessus
+var gilbert = null   # Gilbert, une fois qu'il est monté dessus (null = personne dessus)
 
 
 func _process(_delta):

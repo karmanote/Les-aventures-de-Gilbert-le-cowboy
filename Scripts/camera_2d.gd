@@ -1,130 +1,148 @@
 extends Camera2D
+## La caméra qui suit Gilbert. Elle est rangée DANS Gilbert (c'est son enfant),
+## donc elle le suit toute seule. Ce script ajoute trois petits effets :
+##
+##   1. Regarder devant : quand Gilbert court, la caméra se décale vers là où il va,
+##      pour qu'on voie mieux ce qui arrive.
+##   2. Regarder en haut / en bas : si Gilbert est immobile et qu'on reste appuyé
+##      sur haut ou bas, la caméra monte ou descend un peu.
+##   3. Les secousses : d'autres scripts appellent secouer() pour faire trembler l'écran
+##      (un tir, un coup de pied, un coup reçu...).
+##
+## Le "offset" d'une Camera2D, c'est son décalage par rapport à Gilbert.
+## À la fin de chaque image, on calcule ce décalage = regard + secousse.
 
-# --- Configuration Horizontale (Look Ahead) ---
-@export var look_ahead_distance: float = 350.0  # Distance max vers l'avant
-@export var horizontal_shift_speed: float = 1.0 # Vitesse de transition horizontale
 
-# --- Configuration Verticale (Look Up / Down) ---
-@export var look_vertical_distance: float = 200.0 # Distance de décalage vers le haut/bas
-@export var vertical_shift_speed: float = 2.0     # Vitesse de transition verticale
-@export var look_delay: float = 0.2               # Temps d'attente (en secondes) avant de décaler
+# --- Réglages (modifiables aussi dans l'Inspecteur) ---
 
-# --- Position de base (Rappel : le joueur est dans le tiers inférieur) ---
-@export var base_offset_y: float = -75.0           # Décalage Y initial de votre caméra
+# Regarder devant
+@export var distance_regard_devant: float = 350.0  # de combien de pixels la caméra se décale devant Gilbert
+@export var vitesse_regard_devant: float = 1.0     # plus c'est grand, plus elle se décale vite
 
-# --- Configuration du Tremblement (Screen Shake) ---
-var shake_intensity: float = 0.0      # Force actuelle du tremblement
-var shake_decay: float = 5.0          # Vitesse à laquelle le tremblement s'atténue
-var noise: FastNoiseLite = FastNoiseLite.new() # Générateur de bruit lissé
-var noise_y: float = 0.0              # Position dans le temps pour le bruit
+# Regarder en haut / en bas
+@export var distance_regard_vertical: float = 200.0  # de combien de pixels la caméra monte ou descend
+@export var vitesse_regard_vertical: float = 2.0     # plus c'est grand, plus elle bouge vite
+@export var attente_avant_regard: float = 0.2        # secondes à rester appuyé avant que la caméra bouge
 
-# Références et variables internes
-@onready var player: CharacterBody2D = get_parent()
-var look_timer: float = 0.0
-var look_offset_x: float = 0.0
-var look_offset_y: float = 0.0
+# Position normale : un peu au-dessus de Gilbert (négatif = vers le haut),
+# pour qu'il soit dans le bas de l'écran et qu'on voie le ciel.
+@export var decalage_vertical_normal: float = -75.0
+
+# En dessous de cette vitesse, on considère que Gilbert ne bouge pas
+const VITESSE_IMMOBILE = 10
+
+
+# --- Variables qui changent pendant le jeu ---
+
+@onready var gilbert: CharacterBody2D = get_parent()  # la caméra est rangée dans Gilbert
+
+var temps_appui_vertical: float = 0.0   # depuis combien de temps on reste appuyé sur haut ou bas
+var regard_x: float = 0.0               # décalage actuel vers l'avant (sans la secousse)
+var regard_y: float = 0.0               # décalage actuel vers le haut/bas (sans la secousse)
+
+# Les secousses
+var force_secousse: float = 0.0         # la force du tremblement en ce moment (0 = pas de secousse)
+var attenuation_secousse: float = 5.0   # à quelle vitesse le tremblement se calme
+var bruit: FastNoiseLite = FastNoiseLite.new()  # fabrique des nombres au hasard, mais qui changent en douceur
+var avancee_bruit: float = 0.0          # où on en est dans le bruit (avance à chaque image)
+
+# Le zoom en cours (voir zoomer_vers tout en bas)
+var animation_zoom: Tween = null
+
 
 func _ready() -> void:
-	# Initialisation du générateur de bruit pour un mouvement organique
-	noise.seed = randi()
-	noise.frequency = 0.05 # Plus la fréquence est haute, plus le tremblement est rapide
-	look_offset_y = base_offset_y
+	# On prépare le "bruit" qui sert aux secousses :
+	# un tremblement doux et naturel, plutôt que des sauts complètement au hasard.
+	bruit.seed = randi()
+	bruit.frequency = 0.05   # plus c'est haut, plus le tremblement est rapide
+	regard_y = decalage_vertical_normal
+
 
 func _process(delta: float) -> void:
-	if not player:
+	if not gilbert:
 		return
-	# =========================================================================
-	# 1. GESTION DU DÉCALAGE HORIZONTAL (Look Ahead)
-	# =========================================================================
-	var target_offset_x: float = 0.0
-	
-	if player.velocity.x > 10:
-		target_offset_x = look_ahead_distance
-	elif player.velocity.x < -10:
-		target_offset_x = -look_ahead_distance
-	else:
-		target_offset_x = 0.0
 
-	look_offset_x = lerp(look_offset_x, target_offset_x, horizontal_shift_speed * delta)
+	calculer_regard_devant(delta)
+	calculer_regard_vertical(delta)
+	var secousse = calculer_secousse(delta)
 
-	# =========================================================================
-	# 2. GESTION DU DÉCALAGE VERTICAL (Look Up / Down)
-	# =========================================================================
-	var target_offset_y: float = base_offset_y # Par défaut, revient à la position de base
-	
-	# On vérifie si le joueur est immobile au sol
-	var is_immobile: bool = abs(player.velocity.x) < 10 and player.is_on_floor()
+	# On additionne le regard et la secousse : c'est le décalage final de la caméra
+	offset.x = regard_x + secousse.x
+	offset.y = regard_y + secousse.y
 
-	if is_immobile:
-		# Récupère l'input vertical du joueur (ex: flèches ou stick)
-		# "ui_up" et "ui_down" sont les actions par défaut de Godot, à remplacer par vos inputs
+
+# 1. Regarder devant : la caméra se décale du côté où Gilbert court
+func calculer_regard_devant(delta):
+	var cible_x: float = 0.0   # immobile : la caméra revient au centre
+	if gilbert.velocity.x > VITESSE_IMMOBILE:
+		cible_x = distance_regard_devant    # il va à droite
+	elif gilbert.velocity.x < -VITESSE_IMMOBILE:
+		cible_x = -distance_regard_devant   # il va à gauche
+
+	# lerp = on avance un petit peu vers la cible à chaque image, pour un mouvement doux
+	regard_x = lerp(regard_x, cible_x, vitesse_regard_devant * delta)
+
+
+# 2. Regarder en haut / en bas : seulement si Gilbert est immobile au sol
+func calculer_regard_vertical(delta):
+	var cible_y: float = decalage_vertical_normal   # par défaut, on revient à la position normale
+
+	var est_immobile: bool = abs(gilbert.velocity.x) < VITESSE_IMMOBILE and gilbert.is_on_floor()
+
+	if est_immobile:
 		if Input.is_action_pressed("ui_up"):
-			look_timer += delta
-			if look_timer >= look_delay:
-				target_offset_y = base_offset_y - look_vertical_distance # Monte la caméra
+			temps_appui_vertical += delta
+			if temps_appui_vertical >= attente_avant_regard:
+				cible_y = decalage_vertical_normal - distance_regard_vertical   # la caméra monte
 		elif Input.is_action_pressed("ui_down"):
-			look_timer += delta
-			if look_timer >= look_delay:
-				target_offset_y = base_offset_y + look_vertical_distance # Descend la caméra
+			temps_appui_vertical += delta
+			if temps_appui_vertical >= attente_avant_regard:
+				cible_y = decalage_vertical_normal + distance_regard_vertical   # la caméra descend
 		else:
-			look_timer = 0.0 # Reset si aucune touche pressée
+			temps_appui_vertical = 0.0   # on a lâché la touche : on recommence à compter
 	else:
-		look_timer = 0.0 # Reset si le joueur se met à bouger ou saute
+		temps_appui_vertical = 0.0       # Gilbert bouge ou saute : on recommence à compter
 
-	# Applique la transition fluide sur l'axe Y
-	look_offset_y = lerp(look_offset_y, target_offset_y, vertical_shift_speed * delta)
+	regard_y = lerp(regard_y, cible_y, vitesse_regard_vertical * delta)
 
-	# =========================================================================
-	# 3. GESTION ET CALCUL DU SCREEN SHAKE
-	# =========================================================================
-	# On fait décroître l'intensité du tremblement au fil du temps
-	shake_intensity = move_toward(shake_intensity, 0.0, shake_decay * delta)
-	
-	var shake_offset_x: float = 0.0
-	var shake_offset_y: float = 0.0
-	
-	if shake_intensity > 0:
-		noise_y += delta * 100.0 # Fait défiler le bruit mathématique
-		# Récupère une valeur lissée entre -1 et 1, puis la multiplie par l'intensité
-		shake_offset_x = noise.get_noise_2d(noise_y, 0) * shake_intensity
-		shake_offset_y = noise.get_noise_2d(0, noise_y) * shake_intensity
 
-	# =========================================================================
-	# 4. APPLICATION FINALE SUR L'OFFSET
-	# =========================================================================
-	# On combine le décalage de visée standard (Look) ET le tremblement (Shake)
-	offset.x = look_offset_x + shake_offset_x
-	offset.y = look_offset_y + shake_offset_y
+# 3. La secousse : renvoie de combien de pixels l'écran tremble à cette image
+func calculer_secousse(delta):
+	# Le tremblement se calme petit à petit, jusqu'à 0
+	force_secousse = move_toward(force_secousse, 0.0, attenuation_secousse * delta)
 
-# =========================================================================
-# FONCTION PUBLIQUE : Appelez cette fonction depuis n'importe quel script !
-# =========================================================================
-func trigger_shake(intensity: float, decay: float = 5.0) -> void:
-	shake_intensity = intensity
-	shake_decay = decay
+	var secousse = Vector2.ZERO
+	if force_secousse > 0:
+		avancee_bruit += delta * 100.0
+		# get_noise_2d donne un nombre entre -1 et 1, qu'on multiplie par la force
+		secousse.x = bruit.get_noise_2d(avancee_bruit, 0) * force_secousse
+		secousse.y = bruit.get_noise_2d(0, avancee_bruit) * force_secousse
+	return secousse
 
 
 # =========================================================================
-# FONCTION PUBLIQUE : Zoom lent et fluide vers une valeur cible.
-# Un zoom < 1.0 rapproche la caméra (zoom avant), > 1.0 l'éloigne (zoom arrière).
+# À APPELER DEPUIS LES AUTRES SCRIPTS
 # =========================================================================
-var zoom_tween : Tween = null
 
-func zoom_to(target_zoom: float, duration: float = 1.5) -> void:
-	if zoom_tween != null and zoom_tween.is_valid():
-		zoom_tween.kill()
+# Fait trembler l'écran.
+#   force       : de combien de pixels l'écran peut bouger (2 = à peine, 12 = gros choc)
+#   attenuation : à quelle vitesse ça se calme (grand nombre = secousse très courte)
+# Exemple depuis Gilbert : $Camera2D.secouer(12.0, 40.0)
+func secouer(force: float, attenuation: float = 5.0) -> void:
+	force_secousse = force
+	attenuation_secousse = attenuation
 
-	zoom_tween = create_tween()
-	zoom_tween.set_trans(Tween.TRANS_SINE)
-	zoom_tween.set_ease(Tween.EASE_IN_OUT)
-	zoom_tween.tween_property(self, "zoom", Vector2.ONE * target_zoom, duration)
 
-"""# Si la caméra est un enfant direct du joueur :
-$Camera2D.trigger_shake(15.0, 4.0) 
+# Zoom doux vers une valeur (pas encore utilisé dans le jeu, mais prêt à servir).
+#   zoom_cible : plus grand que 1 = on voit de plus près, plus petit que 1 = on voit de plus loin
+#   duree      : en secondes
+func zoomer_vers(zoom_cible: float, duree: float = 1.5) -> void:
+	# S'il y a déjà un zoom en cours, on l'arrête avant d'en lancer un nouveau
+	if animation_zoom != null and animation_zoom.is_valid():
+		animation_zoom.kill()
 
-# Valeurs de référence pour l'intensité :
-# 5.0  = Petit tremblement (coup d'épée classique)
-# 15.0 = Tremblement moyen (le joueur prend un coup)
-# 30.0 = Gros tremblement (explosion, boss qui s'écrase au sol)
-Mort d'un boss : trigger_freeze(0.5, 0.1). Au lieu de figer complètement (0.0), 
-on passe le temps à 0.1 (gros ralenti) pendant une demi-seconde pour un effet cinématique."""
+	# Un Tween fait changer une valeur petit à petit, tout seul, pendant "duree" secondes
+	animation_zoom = create_tween()
+	animation_zoom.set_trans(Tween.TRANS_SINE)     # ...en douceur
+	animation_zoom.set_ease(Tween.EASE_IN_OUT)     # ...lent au début et à la fin
+	animation_zoom.tween_property(self, "zoom", Vector2.ONE * zoom_cible, duree)

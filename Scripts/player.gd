@@ -8,42 +8,66 @@ extends CharacterBody2D
 ## Gilbert est toujours dans UN "état" à la fois :
 ## "normal", "dash", "glissade", "roulade", "coup_de_pied", "boire", "touche" ou "mort".
 ## Selon son état, il ne peut pas faire les mêmes choses.
+##
+## Comment lire ce fichier :
+##   1. Les réglages (les nombres qu'on peut changer pour tester)
+##   2. Les variables qui changent pendant le jeu
+##   3. _physics_process : ce qui se passe à chaque image
+##   4. Les états : une fonction par état
+##   5. Les actions : tirer, donner un coup de pied, ramasser une bouteille...
+##   6. La vie : prendre des dégâts, tomber, mourir
+##   7. L'apparence : comment Gilbert est dessiné selon ce qu'il fait
 
 
-# --- Réglages : change les nombres pour tester ! ---
+# =========================================================================
+# 1. LES RÉGLAGES : change les nombres pour tester !
+# (les vitesses sont en pixels par seconde, les durées en secondes)
+# =========================================================================
+
+# Se déplacer
 const VITESSE = 450.0
 const VITESSE_A_CHEVAL = 900.0  # sur son poney El Salvador Destructor
-const VITESSE_SAUT = -800.0
-const COEF_GRAVITE = 2
+const VITESSE_SAUT = -800.0     # négatif = vers le haut (dans Godot, y grandit vers le bas)
+const COEF_GRAVITE = 2          # 2 = il retombe deux fois plus fort que la gravité normale
 
+# Dash
 const VITESSE_DASH = 1100.0
 const DUREE_DASH = 0.15
 
+# Glissade
 const VITESSE_GLISSADE = 700.0
 const DUREE_GLISSADE = 0.5
 const POUSSEE_GLISSADE = Vector2(500, -200)  # la glissade repousse les ennemis...
 const DEGATS_GLISSADE = 10                   # ...et les blesse (mets 0 pour juste repousser)
 
+# Roulade
 const VITESSE_ROULADE = 550.0
 const DUREE_ROULADE = 0.35
 
 const ATTENTE_ENTRE_ESQUIVES = 0.5  # temps à attendre entre deux dashs ou roulades
 
+# Tir
 const ATTENTE_ENTRE_TIRS = 0.5  # temps à attendre entre deux tirs
+const HAUTEUR_CANON_A_CHEVAL = -22  # assis sur la selle, il tire de plus haut
 
+# Coup de pied
 const POUSSEE_COUP_DE_PIED = Vector2(600, -300)  # le coup de pied ne fait pas de dégâts : il repousse
 const DUREE_COUP_DE_PIED = 0.3
 
+# Vie et whisky
 const VIE_MAX = 5
-const SOIN_WHISKY = 2
-const DUREE_BOIRE = 1.6   # la durée du son (il boit, puis il rote)
+const SOIN_WHISKY = 2          # une bouteille redonne 2 points de confiance
+const DUREE_BOIRE = 1.6        # la durée du son (il boit, puis il rote)
 const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un coup
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
+const ATTENTE_APRES_MORT = 1.5 # temps avant de recommencer le niveau
+
+# Les choses que Gilbert fait apparaître dans le niveau (préchargées une fois pour toutes)
 
 const BALLE = preload("res://Prefabs/Bullet.tscn")
 const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 
-# Les sons (provisoires : remplace les fichiers dans Assets/Sons par les vrais, en gardant les noms)
+# Les sons (pour en changer un, remplace le fichier dans Assets/Sons en gardant le même nom)
 const SON_TIR = preload("res://Assets/Sons/revolver.wav")
 const SON_COUP_DE_PIED = preload("res://Assets/Sons/coup_de_pied.wav")
 const SON_BOIRE = preload("res://Assets/Sons/boire.wav")
@@ -51,29 +75,39 @@ const SON_BOUTEILLE = preload("res://Assets/Sons/ding.wav")
 const SON_AIE = preload("res://Assets/Sons/boing.wav")
 
 
-# --- Variables qui changent pendant le jeu ---
+# =========================================================================
+# 2. LES VARIABLES QUI CHANGENT PENDANT LE JEU
+# =========================================================================
+
 var etat = "normal"
 var temps_dans_etat = 0.0      # depuis combien de secondes on est dans l'état actuel
 var direction_action = 1       # sens du dash / de la glissade / de la roulade (1 = droite, -1 = gauche)
 var vie = VIE_MAX               # sa confiance en lui : c'est sa barre de vie
 var bouteilles = 0              # bouteilles de whisky ramassées dans les niveaux
-var attente_esquive = 0.0
-var attente_tir = 0.0
+var attente_esquive = 0.0      # tant que c'est plus grand que 0, pas de nouveau dash ni de roulade
+var attente_tir = 0.0          # tant que c'est plus grand que 0, le pistolet n'est pas prêt
 var temps_bras_arriere = 0.0   # tant que c'est plus grand que 0, Gilbert tend le bras derrière lui
-var temps_invincible = 0.0
+var temps_invincible = 0.0     # tant que c'est plus grand que 0, Gilbert ne prend pas de dégâts
 var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
 var saut_avec_elan = false     # vrai pendant un saut fait juste après un dash : il garde sa vitesse
 var a_cheval = false           # vrai quand Gilbert est monté sur El Salvador Destructor
-var point_de_depart = Vector2.ZERO
+var point_de_depart = Vector2.ZERO  # là où il revient s'il tombe dans le vide
 
 
+# =========================================================================
+# 3. À CHAQUE IMAGE
+# =========================================================================
+
+# _ready est appelée une seule fois, quand Gilbert apparaît dans le niveau
 func _ready():
 	point_de_depart = global_position
 	bouteilles = Partie.bouteilles   # on reprend les bouteilles gardées du niveau d'avant
 
 
+# _physics_process est appelée à chaque image (environ 60 fois par seconde).
+# "delta" = le temps écoulé depuis l'image d'avant, en secondes.
 func _physics_process(delta):
-	# Les compteurs de temps
+	# Les compteurs de temps : certains montent, d'autres descendent vers 0
 	temps_dans_etat += delta
 	attente_esquive -= delta
 	attente_tir -= delta
@@ -100,19 +134,21 @@ func _physics_process(delta):
 		"touche": etat_touche()
 		"mort": velocity.x = 0
 
-	move_and_slide()
+	move_and_slide()   # Godot déplace Gilbert selon "velocity", en tenant compte des murs et du sol
 	mettre_a_jour_apparence()
 
 
+# Pour changer d'état, on passe toujours par ici : ça remet aussi le chrono de l'état à zéro
 func changer_etat(nouvel_etat):
 	etat = nouvel_etat
 	temps_dans_etat = 0.0
 
 
 # =========================================================================
-# LES ÉTATS
+# 4. LES ÉTATS
 # =========================================================================
 
+# Normal : Gilbert court, saute, tire, et peut lancer une action spéciale
 func etat_normal():
 	# À cheval, Gilbert va plus vite
 	var vitesse = VITESSE
@@ -126,7 +162,7 @@ func etat_normal():
 		if direction != 0:
 			velocity.x = direction * vitesse
 		else:
-			velocity.x = move_toward(velocity.x, 0, vitesse / 2)
+			velocity.x = move_toward(velocity.x, 0, vitesse / 2)   # on lâche : il freine (en 2 images)
 
 	# Sauter
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
@@ -134,7 +170,7 @@ func etat_normal():
 
 	gerer_tir()
 
-	# Les actions spéciales
+	# Les actions spéciales (une seule à la fois : "elif" = "sinon, si...")
 	if Input.is_action_just_pressed("dash") and attente_esquive <= 0 and (is_on_floor() or peut_dasher_en_lair):
 		changer_etat("dash")
 		direction_action = direction_choisie()
@@ -228,7 +264,7 @@ func etat_touche():
 
 
 # =========================================================================
-# LES ACTIONS
+# 5. LES ACTIONS
 # =========================================================================
 
 # Le sens des touches, ou devant (droite) si on n'appuie sur rien
@@ -250,19 +286,20 @@ func gerer_tir():
 		tirer(-1, $CanonDerriere)
 
 
+# Fait apparaître une balle au bout du canon choisi
 func tirer(direction, canon):
 	attente_tir = ATTENTE_ENTRE_TIRS
 	var balle = BALLE.instantiate()
 	balle.direction = direction
 	get_tree().current_scene.add_child(balle)
 	balle.global_position = canon.global_position
-	$Camera2D.trigger_shake(2.0, 8.0)
+	$Camera2D.secouer(2.0, 8.0)   # toute petite secousse
 	afficher_onomatopee("PAN !", canon.global_position + Vector2(-20, -50))
 	jouer_son(SON_TIR)
 
 	# Tir derrière : il tend le bras vers l'arrière et tire à l'aveuglette
 	if direction == -1:
-		temps_bras_arriere = ATTENTE_ENTRE_TIRS + 0.1
+		temps_bras_arriere = ATTENTE_ENTRE_TIRS + 0.1   # un peu plus que l'attente : le bras reste tendu si on tire en continu
 
 
 # Affiche un mot façon bande dessinée ("PAN !", "PAF !") à un endroit
@@ -289,7 +326,7 @@ func donner_coup_de_pied():
 	for corps in $ZoneCoupDePied.get_overlapping_bodies():
 		if corps.has_method("recevoir_coup_de_pied"):
 			corps.recevoir_coup_de_pied(POUSSEE_COUP_DE_PIED)
-			$Camera2D.trigger_shake(8.0, 30.0)
+			$Camera2D.secouer(8.0, 30.0)   # secousse moyenne
 			afficher_onomatopee("PAF !", corps.global_position + Vector2(-30, -80))
 			jouer_son(SON_COUP_DE_PIED)
 
@@ -304,8 +341,8 @@ func ramasser_bouteille():
 func monter_sur_poney():
 	a_cheval = true
 	point_de_depart = global_position   # s'il tombe dans le vide, il revient ici, sur son poney
-	$CanonDevant.position.y = -22       # assis sur la selle, il tire de plus haut
-	$CanonDerriere.position.y = -22
+	$CanonDevant.position.y = HAUTEUR_CANON_A_CHEVAL
+	$CanonDerriere.position.y = HAUTEUR_CANON_A_CHEVAL
 
 
 # Baissé (glissade, roulade) = petite hitbox, pour passer sous les obstacles
@@ -321,7 +358,7 @@ func peut_se_relever():
 
 
 # =========================================================================
-# LA VIE
+# 6. LA VIE
 # =========================================================================
 
 # Appelée par les ennemis quand ils touchent Gilbert
@@ -330,7 +367,7 @@ func prendre_degats(degats, poussee):
 		return  # pas de dégâts !
 
 	vie -= degats
-	$Camera2D.trigger_shake(12.0, 40.0)
+	$Camera2D.secouer(12.0, 40.0)   # grosse secousse
 	jouer_son(SON_AIE)
 	if vie <= 0:
 		mourir()
@@ -360,12 +397,14 @@ func tomber_dans_le_vide():
 func mourir():
 	vie = 0
 	changer_etat("mort")
-	await get_tree().create_timer(1.5, false).timeout  # on attend 1,5 seconde (false = le chrono s'arrête pendant la pause)...
-	get_tree().reload_current_scene()           # ...et on recommence le niveau
+	# "await" = on attend ici sans bloquer le jeu (false = le chrono s'arrête pendant la pause)...
+	await get_tree().create_timer(ATTENTE_APRES_MORT, false).timeout
+	get_tree().reload_current_scene()   # ...puis on recommence le niveau
 
 
 # =========================================================================
-# L'APPARENCE (en attendant les vrais sprites)
+# 7. L'APPARENCE (en attendant les vrais sprites)
+# On ne touche qu'au nœud "Apparence" (le dessin) : la collision, elle, ne bouge pas.
 # =========================================================================
 
 func mettre_a_jour_apparence():
@@ -399,6 +438,7 @@ func mettre_a_jour_apparence():
 	else:
 		$Apparence.modulate.a = 1.0
 
+	# "visible = (condition)" : visible si la condition est vraie, caché sinon.
 	# Le bras tendu vers l'arrière remplace le pistolet de devant
 	$Apparence/BrasArriere.visible = temps_bras_arriere > 0
 	$Apparence/Pistolet.visible = not $Apparence/BrasArriere.visible
