@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bchhg1qxdakf3" path="res://Prefabs/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://Prefabs/Platform.tscn" id="2_platform"]
+[ext_resource type="PackedScene" path="res://Prefabs/Bandit.tscn" id="3_bandit"]
+[ext_resource type="PackedScene" path="res://Prefabs/KillZone.tscn" id="4_killzone"]
+[ext_resource type="PackedScene" path="res://Prefabs/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
+[ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
+[ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
+[ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
+[ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="10_decor"]
+[ext_resource type="PackedScene" path="res://Prefabs/Cactus.tscn" id="11_cactus"]
+
+[node name="Niveau 2 - Desert" type="Node2D"]
+
+[node name="Decor" parent="." instance=ExtResource("10_decor")]
+
+[node name="Niveau" type="Node2D" parent="."]
+
+[node name="MurDebut" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(-150, -200)
+taille = Vector2(100, 2000)
+couleur = Color(0, 0, 0, 0)
+
+[node name="Sable1" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(600, 800)
+taille = Vector2(1600, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Sable2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(2325, 800)
+taille = Vector2(1350, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Mesa" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(2350, 535)
+taille = Vector2(400, 130)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="RocherDuCanyon" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(3280, 820)
+taille = Vector2(120, 360)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="Sable3" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(6075, 800)
+taille = Vector2(5050, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="ArcheDeRoche" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(4100, 101)
+taille = Vector2(300, 902)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(8650, -200)
+taille = Vector2(100, 2000)
+couleur = Color(0, 0, 0, 0)
+
+[node name="Cactus" type="Node2D" parent="."]
+
+[node name="Cactus1" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(800, 600)
+
+[node name="Cactus2" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(2800, 600)
+
+[node name="Cactus3" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(5900, 600)
+
+[node name="Cactus4" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(6500, 600)
+
+[node name="Cactus5" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(7100, 600)
+
+[node name="Cactus6" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(7700, 600)
+
+[node name="Ennemis" type="Node2D" parent="."]
+
+[node name="Bandit1" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(1100, 568)
+
+[node name="Bandit2" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(2000, 568)
+direction = 1
+
+[node name="Bandit3" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(2700, 568)
+
+[node name="Bandit4" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(3800, 568)
+
+[node name="Bandit5" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(4500, 568)
+direction = 1
+
+[node name="Bandit6" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(4800, 568)
+
+[node name="Bandit7" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(6200, 568)
+
+[node name="Bandit8" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(6800, 568)
+direction = 1
+
+[node name="Bandit9" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(7400, 568)
+
+[node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
+position = Vector2(5300, 568)
+
+[node name="Bouteilles" type="Node2D" parent="."]
+
+[node name="Bouteille1" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(2350, 435)
+
+[node name="Bouteille2" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(3280, 605)
+
+[node name="Bouteille3" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(4400, 565)
+
+[node name="Bouteille4" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(6650, 430)
+
+[node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
+position = Vector2(8350, 568)
+message = "Le village est en vue ! (Le niveau 3 arrive bientôt...)"
+
+[node name="Indices" type="Node2D" parent="."]
+
+[node name="Titre" type="Label" parent="Indices"]
+offset_left = -100.0
+offset_top = 330.0
+offset_right = 900.0
+offset_bottom = 380.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Niveau 2 : le Désert. Gilbert connaît un raccourci. Sûrement."
+horizontal_alignment = 1
+
+[node name="IndiceCactus" type="Label" parent="Indices"]
+offset_left = 500.0
+offset_top = 420.0
+offset_right = 1100.0
+offset_bottom = 470.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Attention, les cactus piquent l'aura !"
+horizontal_alignment = 1
+
+[node name="IndiceCanyon" type="Label" parent="Indices"]
+offset_left = 2900.0
+offset_top = 380.0
+offset_right = 3600.0
+offset_bottom = 430.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Dash (Maj) puis Saut pour traverser le canyon !"
+horizontal_alignment = 1
+
+[node name="IndiceArche" type="Label" parent="Indices"]
+offset_left = 3700.0
+offset_top = 420.0
+offset_right = 4500.0
+offset_bottom = 470.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Roulade (V) ou glissade (Ctrl) sous l'arche !"
+horizontal_alignment = 1
+
+[node name="IndicePoney" type="Label" parent="Indices"]
+offset_left = 4950.0
+offset_top = 380.0
+offset_right = 5650.0
+offset_bottom = 430.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "El Salvador Destructor t'attendait !"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(150, 560)
+
+[node name="Vide" parent="." instance=ExtResource("4_killzone")]
+position = Vector2(0, 1100)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="MenuPause" parent="." instance=ExtResource("6_menupause")]

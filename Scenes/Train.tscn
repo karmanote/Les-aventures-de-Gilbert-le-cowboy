@@ -127,6 +127,7 @@ position = Vector2(5350, 465)
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
 position = Vector2(6850, 468)
 message = "Train sauvé ! (Enfin... presque.)"
+niveau_suivant = "res://Scenes/CinematiqueTrainDesert.tscn"
 
 [node name="Indices" type="Node2D" parent="."]
 

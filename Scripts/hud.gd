@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Affiche la confiance en lui (sa vie) et le whisky de Gilbert en haut de l'écran.
+## Affiche l'aura de Gilbert (sa confiance en lui, donc sa vie) et le whisky de Gilbert en haut de l'écran.
 
 # On retrouve Gilbert grâce au groupe "Player" (réglé sur Gilbert dans l'onglet Nœud > Groupes).
 # @onready = on le cherche au moment où le HUD est prêt, pas avant.
@@ -9,7 +9,7 @@ extends CanvasLayer
 # À chaque image, on réécrit le texte avec les valeurs du moment.
 # (_delta commence par "_" parce qu'on ne s'en sert pas ici)
 func _process(_delta):
-	$Stats.text = "Confiance : " + str(gilbert.vie) + " / " + str(gilbert.VIE_MAX)
+	$Stats.text = "Aura : " + str(gilbert.vie) + " / " + str(gilbert.VIE_MAX)
 	$Stats.text += "\nWhisky : " + str(gilbert.bouteilles)
 
 	if gilbert.etat == "mort":

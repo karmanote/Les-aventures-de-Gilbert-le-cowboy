@@ -4,7 +4,11 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
 
 ## Les dossiers
 
-- **Scenes/** : les niveaux (`Test.tscn`, `Train.tscn`). Ouvre-en un et appuie sur **F6** pour le lancer.
+- **Scenes/** : les niveaux et les cinématiques. Ouvre-en un et appuie sur **F6** pour le lancer.
+  - `Train.tscn` : niveau 1, sur le train.
+  - `CinematiqueTrainDesert.tscn` : la cinématique après le crash du train (Gilbert, Ferdinand, Jacqueline, Jack Daniel et El Salvador Destructor discutent).
+  - `Desert.tscn` : niveau 2, la traversée du désert jusqu'au village.
+  - `Test.tscn` : un niveau pour essayer des choses.
 - **Prefabs/** : les morceaux qu'on pose dans les niveaux (Gilbert, un bandit, une bouteille, un wagon...).
 - **Scripts/** : le code. Chaque prefab a son script, avec le même nom.
 - **Assets/Sons/** : les sons. Pour changer un son, remplace le fichier en gardant le même nom.
@@ -17,9 +21,12 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
 | `kill_zone.gd` | Le vide sous le niveau : ce qui tombe dedans est puni. |
 | `bouteille.gd` | Une bouteille de whisky à ramasser. |
 | `onomatopee.gd` | Les « PAN ! » et « PAF ! » qui montent et s'effacent. |
-| `hud.gd` | Le texte en haut de l'écran (confiance et whisky). |
+| `cactus.gd` | Un cactus du désert : il pique l'aura de Gilbert. |
+| `hud.gd` | Le texte en haut de l'écran (aura et whisky). |
 | `menu_pause.gd` | Le menu pause (touche Échap). |
 | `fin_du_niveau.gd` | Le panneau de fin : on passe au niveau suivant. |
+| `personnage.gd` | Dessine un personnage de cinématique (couleurs, chapeau, accessoire). |
+| `cinematique.gd` | Une cinématique : les personnages parlent chacun leur tour. |
 | `poney.gd` | El Salvador Destructor, le poney de Gilbert. |
 | `bullet.gd` | Une balle en plastique qui va tout droit. |
 | `decor.gd` | Fait défiler le décor du fond (le train qui roule). |
@@ -52,3 +59,28 @@ Les objets s'appellent entre eux avec des fonctions aux noms clairs :
 - Une bouteille appelle `ramasser_bouteille()` sur Gilbert.
 - Le poney appelle `monter_sur_poney()` sur Gilbert.
 - Gilbert appelle `recevoir_glissade(...)` et `recevoir_coup_de_pied(...)` sur les ennemis, et `$Camera2D.secouer(force, attenuation)` pour faire trembler l'écran.
+
+## L'aura (la vie de Gilbert)
+
+La vie de Gilbert, c'est son **aura** : sa confiance en lui. Il en a **100** au maximum (`VIE_MAX` dans `player.gd`).
+
+| Ce qui arrive | Aura | Où le changer |
+|---|---|---|
+| Toucher un bandit | −20 | `DEGATS_CONTACT` dans `bandit.gd` |
+| Toucher un cactus | −10 | `DEGATS` dans `cactus.gd` |
+| Tomber dans le vide | −20 | `DEGATS_CHUTE` dans `player.gd` |
+| Boire une bouteille de whisky | +40 | `SOIN_WHISKY` dans `player.gd` |
+
+## Écrire ou changer une cinématique
+
+1. Ouvre `CinematiqueTrainDesert.tscn` et clique sur le nœud tout en haut.
+2. Dans l'**Inspecteur**, la liste **Dialogues** contient les répliques, dans l'ordre.
+3. Chaque réplique s'écrit `Nom : ce qu'il dit`. Le nom doit être exactement celui d'un nœud rangé dans **Personnages** (par exemple `Jack Daniel`) : c'est lui qui sautillera pendant qu'il parle.
+4. **Niveau Suivant** dit quel niveau commence après la cinématique.
+
+Pour faire une nouvelle cinématique, duplique la scène (clic droit > Dupliquer), change les personnages, les répliques et le niveau suivant.
+
+## L'enchaînement des niveaux
+
+Train → cinématique → Désert → (le village, niveau 3, pas encore fait : pour l'instant le Désert recommence).
+C'est le réglage **Niveau Suivant** du panneau de fin (`FinDuNiveau`) de chaque niveau qui choisit la suite.

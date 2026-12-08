@@ -54,9 +54,11 @@ const HAUTEUR_CANON_A_CHEVAL = -22  # assis sur la selle, il tire de plus haut
 const POUSSEE_COUP_DE_PIED = Vector2(600, -300)  # le coup de pied ne fait pas de dégâts : il repousse
 const DUREE_COUP_DE_PIED = 0.3
 
-# Vie et whisky
-const VIE_MAX = 5
-const SOIN_WHISKY = 2          # une bouteille redonne 2 points de confiance
+# Vie (l'aura de Gilbert) et whisky
+# Sa vie, c'est son "aura" : sa confiance en lui. Il en a 100 au maximum.
+const VIE_MAX = 100
+const SOIN_WHISKY = 40         # une bouteille redonne 40 d'aura (avant c'était 2 cœurs sur 5 : 2/5 de 100 = 40)
+const DEGATS_CHUTE = 20        # l'aura perdue quand Gilbert tombe dans le vide (la honte...)
 const DUREE_BOIRE = 1.6        # la durée du son (il boit, puis il rote)
 const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un coup
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
@@ -82,7 +84,7 @@ const SON_AIE = preload("res://Assets/Sons/boing.wav")
 var etat = "normal"
 var temps_dans_etat = 0.0      # depuis combien de secondes on est dans l'état actuel
 var direction_action = 1       # sens du dash / de la glissade / de la roulade (1 = droite, -1 = gauche)
-var vie = VIE_MAX               # sa confiance en lui : c'est sa barre de vie
+var vie = VIE_MAX               # son aura (sa confiance en lui) : c'est sa barre de vie
 var bouteilles = 0              # bouteilles de whisky ramassées dans les niveaux
 var attente_esquive = 0.0      # tant que c'est plus grand que 0, pas de nouveau dash ni de roulade
 var attente_tir = 0.0          # tant que c'est plus grand que 0, le pistolet n'est pas prêt
@@ -382,7 +384,7 @@ func tomber_dans_le_vide():
 	if etat == "mort":
 		return
 
-	vie -= 1
+	vie -= DEGATS_CHUTE
 	if vie <= 0:
 		mourir()
 	else:

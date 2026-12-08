@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/cinematique.gd" id="1_cinematique"]
+[ext_resource type="Script" path="res://Scripts/personnage.gd" id="2_personnage"]
+[ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="3_decor"]
+[ext_resource type="PackedScene" path="res://Prefabs/Platform.tscn" id="4_platform"]
+[ext_resource type="PackedScene" path="res://Prefabs/Wagon.tscn" id="5_wagon"]
+[ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="6_poney"]
+
+[node name="Cinematique - Train vers Desert" type="Node2D"]
+script = ExtResource("1_cinematique")
+niveau_suivant = "res://Scenes/Desert.tscn"
+bruit_du_debut = "BADABOUM !"
+dialogues = Array[String](["Gilbert : Mesdames, messieurs... Pas la peine de me remercier. Sauver un train, c'est mon métier.", "Ferdinand : TE REMERCIER ?! Tu viens de faire dérailler le train, Gilbert !", "Gilbert : Dérailler, dérailler... Disons que je l'ai garé un peu vite.", "Jacqueline : Mon piano ! Mon piano est dans un cactus !", "Gilbert : Il y était déjà quand je suis arrivé, madame. Sûrement un coup des bandits.", "Ferdinand : Quels bandits ? Il n'y avait AUCUN bandit dans ce train !", "Gilbert : C'est exactement ce que dirait un bandit, shérif.", "Jack Daniel : Bon. Quelqu'un a vu ma caisse de whisky ? Elle était dans le wagon de queue.", "Gilbert : *hic* ... Aucune idée.", "El Salvador Destructor : Hiiiiiiii !", "Gilbert : El Salvador Destructor est d'accord avec moi.", "Ferdinand : Le village est de l'autre côté du désert. Tout le monde à pied !", "Jacqueline : Et toi, Gilbert, tu marches DEVANT. Très loin devant.", "Gilbert : Évidemment. Un héros ouvre toujours la marche."])
+
+[node name="Decor" parent="." instance=ExtResource("3_decor")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 360)
+
+[node name="Sable" parent="." instance=ExtResource("4_platform")]
+position = Vector2(576, 750)
+taille = Vector2(3000, 300)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Accident" type="Node2D" parent="."]
+
+[node name="WagonCouche" parent="Accident" instance=ExtResource("5_wagon")]
+position = Vector2(-120, 560)
+rotation = 1.4
+taille = Vector2(500, 140)
+modele = "voyageurs"
+couleur = Color(0.6, 0.2, 0.15, 1)
+
+[node name="LocomotivePenchee" parent="Accident" instance=ExtResource("5_wagon")]
+position = Vector2(110, 520)
+rotation = -0.35
+taille = Vector2(420, 140)
+modele = "locomotive"
+couleur = Color(0.15, 0.15, 0.17, 1)
+
+[node name="Fumee1" type="Polygon2D" parent="Accident"]
+color = Color(0.4, 0.4, 0.42, 0.7)
+polygon = PackedVector2Array(230, 330, 270, 300, 320, 310, 330, 350, 290, 370, 240, 360)
+
+[node name="Fumee2" type="Polygon2D" parent="Accident"]
+color = Color(0.5, 0.5, 0.52, 0.6)
+polygon = PackedVector2Array(280, 240, 330, 200, 400, 215, 410, 260, 360, 285, 300, 275)
+
+[node name="CactusDuPiano" type="Polygon2D" parent="Accident"]
+color = Color(0.3, 0.55, 0.25, 1)
+polygon = PackedVector2Array(1050, 600, 1050, 420, 1080, 420, 1080, 480, 1110, 480, 1110, 440, 1130, 440, 1130, 500, 1080, 500, 1080, 600)
+
+[node name="Piano" type="Polygon2D" parent="Accident"]
+color = Color(0.08, 0.06, 0.06, 1)
+rotation = 0.25
+position = Vector2(1060, 470)
+polygon = PackedVector2Array(-60, -40, 60, -40, 60, 40, -60, 40)
+
+[node name="TouchesDuPiano" type="Polygon2D" parent="Accident/Piano"]
+color = Color(0.97, 0.97, 0.92, 1)
+polygon = PackedVector2Array(-56, -8, 56, -8, 56, 4, -56, 4)
+
+[node name="Personnages" type="Node2D" parent="."]
+
+[node name="El Salvador Destructor" parent="Personnages" instance=ExtResource("6_poney")]
+position = Vector2(320, 568)
+
+[node name="Gilbert" type="Node2D" parent="Personnages"]
+position = Vector2(440, 600)
+script = ExtResource("2_personnage")
+couleur_corps = Color(0.85, 0.6, 0.25, 1)
+couleur_chapeau = Color(0.45, 0.28, 0.12, 1)
+taille = 1.1
+accessoire = "ceinture_rideau"
+
+[node name="Ferdinand" type="Node2D" parent="Personnages"]
+position = Vector2(640, 600)
+script = ExtResource("2_personnage")
+couleur_corps = Color(0.3, 0.3, 0.4, 1)
+couleur_chapeau = Color(0.1, 0.1, 0.1, 1)
+regarde_a_gauche = true
+accessoire = "etoile_de_sherif"
+
+[node name="Jacqueline" type="Node2D" parent="Personnages"]
+position = Vector2(770, 600)
+script = ExtResource("2_personnage")
+couleur_corps = Color(0.6, 0.25, 0.55, 1)
+a_un_chapeau = false
+porte_une_robe = true
+taille = 0.95
+regarde_a_gauche = true
+accessoire = "noeud_dans_les_cheveux"
+
+[node name="Jack Daniel" type="Node2D" parent="Personnages"]
+position = Vector2(900, 600)
+script = ExtResource("2_personnage")
+couleur_corps = Color(0.95, 0.95, 0.92, 1)
+a_un_chapeau = false
+taille = 1.15
+regarde_a_gauche = true
+accessoire = "moustache"
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Bruit" type="Label" parent="Interface"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -500.0
+offset_top = -100.0
+offset_right = 500.0
+offset_bottom = 100.0
+pivot_offset = Vector2(500, 100)
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_colors/font_outline_color = Color(0.6, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 110
+text = "BADABOUM !"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Boite" type="Panel" parent="Interface"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -200.0
+offset_right = -40.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Nom" type="Label" parent="Interface/Boite"]
+offset_left = 24.0
+offset_top = 10.0
+offset_right = 624.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "Gilbert"
+
+[node name="Texte" type="Label" parent="Interface/Boite"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "..."
+autowrap_mode = 3
+
+[node name="Aide" type="Label" parent="Interface/Boite"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -424.0
+offset_top = -30.0
+offset_right = -16.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 15
+text = "Espace / clic : continuer     Échap : passer"
+horizontal_alignment = 2
