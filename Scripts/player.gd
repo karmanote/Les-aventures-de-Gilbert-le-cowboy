@@ -36,7 +36,7 @@ const DUREE_COUP_DE_PIED = 0.3
 
 const VIE_MAX = 5
 const SOIN_WHISKY = 2
-const DUREE_BOIRE = 0.8
+const DUREE_BOIRE = 1.6   # la durée du son (il boit, puis il rote)
 const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un coup
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
 
@@ -46,7 +46,7 @@ const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 # Les sons (provisoires : remplace les fichiers dans Assets/Sons par les vrais, en gardant les noms)
 const SON_TIR = preload("res://Assets/Sons/revolver.wav")
 const SON_COUP_DE_PIED = preload("res://Assets/Sons/paf.wav")
-const SON_BOIRE = preload("res://Assets/Sons/glouglou.wav")
+const SON_BOIRE = preload("res://Assets/Sons/boire.wav")
 const SON_BOUTEILLE = preload("res://Assets/Sons/ding.wav")
 const SON_AIE = preload("res://Assets/Sons/boing.wav")
 
