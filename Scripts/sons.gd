@@ -36,8 +36,10 @@ const VOLUME_DE_CHAQUE_SON = {
 	"tir_derriere": -10.0,
 }
 
-# Quand Gilbert réapparaît, la musique de mort baisse doucement pendant ce temps (en secondes)
-const DUREE_FONDU_MORT = 3.0
+# La musique de mort (en secondes)
+const DEBUT_MUSIQUE_MORT = 0.5     # on saute le tout début du fichier : elle démarre à 0,5 s
+const DUREE_MINIMUM_MORT = 5.0     # elle s'entend au moins 5 s en tout, fondu compris
+const DUREE_FONDU_MORT = 3.0       # le fondu dure au moins ça (plus longtemps s'il faut atteindre les 5 s)
 
 # La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
 # À droite : le nom du fichier de musique à jouer (dans Assets/Sons).
@@ -58,6 +60,7 @@ const MUSIQUE_DE_CHAQUE_SCENE = {
 var lecteur_musique = AudioStreamPlayer.new()   # un seul lecteur pour la musique (une musique à la fois)
 var lecteur_mort = AudioStreamPlayer.new()      # un lecteur à part pour la musique de mort (elle continue après le niveau)
 var fondu_mort = null            # le fondu en cours de la musique de mort (null = aucun)
+var moment_de_la_mort = 0        # l'heure (en millisecondes) où la musique de mort a commencé
 var musique_en_cours = ""        # le nom de la musique qu'on entend en ce moment ("" = aucune)
 var musique_avant_pause = ""     # la musique qu'on entendait avant la pause, pour y revenir après
 var derniere_scene = null        # pour remarquer quand on change de scène
@@ -187,7 +190,8 @@ func jouer_musique_de_mort():
 		return
 	lecteur_mort.stream = musique
 	lecteur_mort.volume_db = VOLUME_MUSIQUE
-	lecteur_mort.play()
+	lecteur_mort.play(DEBUT_MUSIQUE_MORT)   # play(0.5) = on commence à 0,5 s dans le fichier
+	moment_de_la_mort = Time.get_ticks_msec()   # le chrono interne de Godot, en millisecondes
 
 
 # Appelée quand une nouvelle scène commence (donc quand Gilbert réapparaît).
@@ -195,8 +199,13 @@ func jouer_musique_de_mort():
 func baisser_la_musique_de_mort():
 	if not lecteur_mort.playing:
 		return   # pas de musique de mort en ce moment : rien à faire
+	# Combien de temps la musique a déjà joué (on divise par 1000 pour passer en secondes)
+	var deja_joue = (Time.get_ticks_msec() - moment_de_la_mort) / 1000.0
+	# Le fondu dure ce qui manque pour arriver à 5 s en tout, mais jamais moins que DUREE_FONDU_MORT
+	var duree_du_fondu = max(DUREE_FONDU_MORT, DUREE_MINIMUM_MORT - deja_joue)
+
 	fondu_mort = create_tween()
-	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, DUREE_FONDU_MORT)   # -60 dB = on n'entend plus rien
+	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, duree_du_fondu)   # -60 dB = on n'entend plus rien
 	fondu_mort.tween_callback(lecteur_mort.stop)   # à la fin du fondu, on l'arrête pour de bon
 
 
