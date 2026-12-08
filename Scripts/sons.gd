@@ -38,8 +38,8 @@ const VOLUME_DE_CHAQUE_SON = {
 
 # La musique de mort (en secondes)
 const DEBUT_MUSIQUE_MORT = 0.5     # on saute le tout début du fichier : elle démarre à 0,5 s
-const DUREE_MINIMUM_MORT = 5.0     # elle s'entend au moins 5 s en tout, fondu compris
-const DUREE_FONDU_MORT = 3.0       # le fondu dure au moins ça (plus longtemps s'il faut atteindre les 5 s)
+const DUREE_MINIMUM_MORT = 8.0     # elle s'entend au moins 8 s en tout, fondu compris
+const DUREE_FONDU_MORT = 3.0       # le fondu (la baisse du volume) dure 3 s, à la fin
 
 # La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
 # À droite : le nom du fichier de musique à jouer (dans Assets/Sons).
@@ -201,11 +201,13 @@ func baisser_la_musique_de_mort():
 		return   # pas de musique de mort en ce moment : rien à faire
 	# Combien de temps la musique a déjà joué (on divise par 1000 pour passer en secondes)
 	var deja_joue = (Time.get_ticks_msec() - moment_de_la_mort) / 1000.0
-	# Le fondu dure ce qui manque pour arriver à 5 s en tout, mais jamais moins que DUREE_FONDU_MORT
-	var duree_du_fondu = max(DUREE_FONDU_MORT, DUREE_MINIMUM_MORT - deja_joue)
+	# On la laisse à fond le temps qu'il faut pour arriver à 8 s en tout (fondu compris)...
+	# (max(0, ...) = jamais un temps négatif, si elle a déjà joué assez longtemps)
+	var attente_avant_fondu = max(0.0, DUREE_MINIMUM_MORT - DUREE_FONDU_MORT - deja_joue)
 
 	fondu_mort = create_tween()
-	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, duree_du_fondu)   # -60 dB = on n'entend plus rien
+	fondu_mort.tween_interval(attente_avant_fondu)   # ...on attend...
+	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, DUREE_FONDU_MORT)   # ...puis le volume baisse jusqu'au silence (-60 dB)
 	fondu_mort.tween_callback(lecteur_mort.stop)   # à la fin du fondu, on l'arrête pour de bon
 
 
