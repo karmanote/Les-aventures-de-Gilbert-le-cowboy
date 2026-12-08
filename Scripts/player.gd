@@ -454,7 +454,7 @@ func tomber_dans_le_vide():
 func mourir():
 	vie = 0
 	changer_etat("mort")
-	Sons.jouer("mort")
+	Sons.jouer_musique_de_mort()   # elle joue jusqu'à ce qu'il réapparaisse, puis s'efface doucement
 	# "await" = on attend ici sans bloquer le jeu (false = le chrono s'arrête pendant la pause)...
 	await get_tree().create_timer(ATTENTE_APRES_MORT, false).timeout
 	get_tree().reload_current_scene()   # ...puis on recommence le niveau

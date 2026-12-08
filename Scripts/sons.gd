@@ -36,6 +36,9 @@ const VOLUME_DE_CHAQUE_SON = {
 	"tir_derriere": -10.0,
 }
 
+# Quand Gilbert réapparaît, la musique de mort baisse doucement pendant ce temps (en secondes)
+const DUREE_FONDU_MORT = 3.0
+
 # La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
 # À droite : le nom du fichier de musique à jouer (dans Assets/Sons).
 # Une scène qui n'est pas dans la liste = pas de musique.
@@ -53,6 +56,7 @@ const MUSIQUE_DE_CHAQUE_SCENE = {
 # =========================================================================
 
 var lecteur_musique = AudioStreamPlayer.new()   # un seul lecteur pour la musique (une musique à la fois)
+var lecteur_mort = AudioStreamPlayer.new()      # un lecteur à part pour la musique de mort (elle continue après le niveau)
 var musique_en_cours = ""        # le nom de la musique qu'on entend en ce moment ("" = aucune)
 var musique_avant_pause = ""     # la musique qu'on entendait avant la pause, pour y revenir après
 var derniere_scene = null        # pour remarquer quand on change de scène
@@ -68,6 +72,7 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	lecteur_musique.volume_db = VOLUME_MUSIQUE
 	add_child(lecteur_musique)
+	add_child(lecteur_mort)
 
 
 # À chaque image, on regarde si on a changé de scène.
@@ -78,6 +83,7 @@ func _process(_delta):
 		derniere_scene = scene
 		var nom_de_la_scene = scene.scene_file_path.get_file().get_basename()   # "res://Scenes/Train.tscn" -> "Train"
 		changer_musique(MUSIQUE_DE_CHAQUE_SCENE.get(nom_de_la_scene, ""))   # "" = pas de musique pour cette scène
+		baisser_la_musique_de_mort()   # si Gilbert vient de mourir, sa musique s'efface doucement
 
 
 # =========================================================================
@@ -166,7 +172,33 @@ func musique_de_pause(en_pause):
 
 
 # =========================================================================
-# 6. LES VOIX DES PERSONNAGES (dans les cinématiques)
+# 6. LA MUSIQUE DE MORT
+# =========================================================================
+
+# Gilbert meurt : on coupe la musique du niveau et on lance musique_mort depuis le début.
+# Elle continue pendant que le niveau recommence, puis baisse doucement (voir plus bas).
+func jouer_musique_de_mort():
+	changer_musique("")   # silence pour la musique du niveau (elle repartira du début ensuite)
+	var musique = trouver_son("musique_mort")
+	if musique == null:
+		return
+	lecteur_mort.stream = musique
+	lecteur_mort.volume_db = VOLUME_MUSIQUE
+	lecteur_mort.play()
+
+
+# Appelée quand une nouvelle scène commence (donc quand Gilbert réapparaît).
+# Un "Tween" fait changer une valeur petit à petit : ici, le volume descend jusqu'au silence.
+func baisser_la_musique_de_mort():
+	if not lecteur_mort.playing:
+		return   # pas de musique de mort en ce moment : rien à faire
+	var fondu = create_tween()
+	fondu.tween_property(lecteur_mort, "volume_db", -60.0, DUREE_FONDU_MORT)   # -60 dB = on n'entend plus rien
+	fondu.tween_callback(lecteur_mort.stop)   # à la fin du fondu, on l'arrête pour de bon
+
+
+# =========================================================================
+# 7. LES VOIX DES PERSONNAGES (dans les cinématiques)
 # =========================================================================
 
 # Transforme le nom d'un personnage en nom de fichier :
