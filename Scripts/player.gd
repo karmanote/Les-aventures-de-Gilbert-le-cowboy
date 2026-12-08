@@ -54,6 +54,13 @@ const HAUTEUR_CANON_A_CHEVAL = -22  # assis sur la selle, il tire de plus haut
 const POUSSEE_COUP_DE_PIED = Vector2(600, -300)  # le coup de pied ne fait pas de dégâts : il repousse
 const DUREE_COUP_DE_PIED = 0.3
 
+# Bonus du tonneau de whisky : pendant toute la musique du bonus, Gilbert est surpuissant
+const DUREE_BONUS_SI_PAS_DE_MUSIQUE = 10.0   # normalement le bonus dure aussi longtemps que musique_bonus
+const VITESSE_SUPER_BALLE = 1400.0           # les balles normales vont à 600
+const DEGATS_SUPER_BALLE = 9999              # de quoi tuer n'importe quel bandit en un coup
+const TAILLE_SUPER_BALLE = 2.5               # 2.5 = deux fois et demie plus grosse
+const COULEUR_BONUS = Color(1, 0.8, 0.2)     # Gilbert devient tout doré
+
 # Vie (l'aura de Gilbert) et whisky
 # Sa vie, c'est son "aura" : sa confiance en lui. Il en a 100 au maximum.
 const VIE_MAX = 100
@@ -91,6 +98,8 @@ var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouc
 var saut_avec_elan = false     # vrai pendant un saut fait juste après un dash : il garde sa vitesse
 var a_cheval = false           # vrai quand Gilbert est monté sur El Salvador Destructor
 var point_de_depart = Vector2.ZERO  # là où il revient s'il tombe dans le vide
+var temps_bonus = 0.0          # tant que c'est plus grand que 0, Gilbert a le bonus du tonneau
+var musique_avant_bonus = ""   # la musique à remettre quand le bonus est fini
 
 
 # =========================================================================
@@ -112,6 +121,7 @@ func _physics_process(delta):
 	attente_tir -= delta
 	temps_bras_arriere -= delta
 	temps_invincible -= delta
+	compter_le_bonus(delta)
 
 	# La gravité (sauf pendant le dash)
 	if not is_on_floor() and etat != "dash":
@@ -153,8 +163,9 @@ func changer_etat(nouvel_etat):
 # Normal : Gilbert court, saute, tire, et peut lancer une action spéciale
 func etat_normal():
 	# À cheval, Gilbert va plus vite
+	# (avec le bonus du tonneau aussi : il court aussi vite que son poney)
 	var vitesse = VITESSE
-	if a_cheval:
+	if a_cheval or temps_bonus > 0:
 		vitesse = VITESSE_A_CHEVAL
 
 	# Courir à gauche ou à droite
@@ -299,6 +310,11 @@ func tirer(direction, canon):
 	attente_tir = ATTENTE_ENTRE_TIRS
 	var balle = BALLE.instantiate()
 	balle.direction = direction
+	# Avec le bonus du tonneau : une super balle, énorme, rapide, qui tue en un coup
+	if temps_bonus > 0:
+		balle.vitesse = VITESSE_SUPER_BALLE
+		balle.degats = DEGATS_SUPER_BALLE
+		balle.scale = Vector2(TAILLE_SUPER_BALLE, TAILLE_SUPER_BALLE)
 	get_tree().current_scene.add_child(balle)
 	balle.global_position = canon.global_position
 	$Camera2D.secouer(2.0, 8.0)   # toute petite secousse
@@ -343,11 +359,41 @@ func ramasser_bouteille():
 	Sons.jouer("bouteille")
 
 
+# Appelée par un tonneau de whisky quand Gilbert passe dessus : le bonus commence !
+func ramasser_tonneau():
+	# Le bonus dure exactement le temps de la musique du bonus (si elle existe)
+	var musique = Sons.trouver_son("musique_bonus")
+	if musique != null:
+		temps_bonus = musique.get_length()
+	else:
+		temps_bonus = DUREE_BONUS_SI_PAS_DE_MUSIQUE
+
+	# On retient la musique d'avant pour la remettre à la fin
+	# (sauf si on avait déjà un bonus : alors on garde celle d'avant le premier bonus)
+	if Sons.musique_en_cours != "musique_bonus":
+		musique_avant_bonus = Sons.musique_en_cours
+	Sons.jouer("tonneau")
+	Sons.changer_musique("")              # on coupe d'abord, pour que la musique du bonus reparte du début
+	Sons.changer_musique("musique_bonus")
+
+
+# À chaque image : le chrono du bonus descend. Quand il arrive à 0, le bonus est fini.
+func compter_le_bonus(delta):
+	if temps_bonus <= 0:
+		return   # pas de bonus en ce moment
+	temps_bonus -= delta
+	if temps_bonus <= 0:
+		Sons.changer_musique(musique_avant_bonus)   # retour à la musique normale
+
+
 # Appelée par El Salvador Destructor quand Gilbert le touche
 func monter_sur_poney():
 	a_cheval = true
 	Sons.jouer("poney")
-	Sons.changer_musique("musique_poney")   # (s'il n'y a pas de fichier, la musique s'arrête juste)
+	if temps_bonus > 0:
+		musique_avant_bonus = "musique_poney"   # le bonus continue : la musique du poney attendra la fin
+	else:
+		Sons.changer_musique("musique_poney")   # (s'il n'y a pas de fichier, la musique s'arrête juste)
 	point_de_depart = global_position   # s'il tombe dans le vide, il revient ici, sur son poney
 	$CanonDevant.position.y = HAUTEUR_CANON_A_CHEVAL
 	$CanonDerriere.position.y = HAUTEUR_CANON_A_CHEVAL
@@ -372,8 +418,8 @@ func peut_se_relever():
 # Appelée par les ennemis quand ils touchent Gilbert.
 # "son" (pas obligatoire) = le bruit qu'il fait : "aie" par défaut, le cactus envoie "aie_cactus".
 func prendre_degats(degats, poussee, son = "aie"):
-	if etat == "mort" or etat == "roulade" or temps_invincible > 0:
-		return  # pas de dégâts !
+	if etat == "mort" or etat == "roulade" or temps_invincible > 0 or temps_bonus > 0:
+		return  # pas de dégâts ! (le bonus du tonneau rend invincible)
 
 	vie -= degats
 	$Camera2D.secouer(12.0, 40.0)   # grosse secousse
@@ -443,6 +489,12 @@ func mettre_a_jour_apparence():
 	# Allongé quand il est mort
 	if etat == "mort":
 		$Apparence.rotation_degrees = -90
+
+	# Tout doré pendant le bonus du tonneau
+	if temps_bonus > 0:
+		$Apparence.modulate = COULEUR_BONUS
+	else:
+		$Apparence.modulate = Color.WHITE
 
 	# À moitié transparent quand il est invincible (après un coup)
 	if temps_invincible > 0:

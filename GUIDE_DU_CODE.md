@@ -21,6 +21,7 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
 | `sons.gd` | Joue tous les bruitages et la musique de chaque niveau. |
 | `kill_zone.gd` | Le vide sous le niveau : ce qui tombe dedans est puni. |
 | `bouteille.gd` | Une bouteille de whisky à ramasser. |
+| `tonneau.gd` | Un tonneau de whisky : le gros bonus. |
 | `onomatopee.gd` | Les « PAN ! » et « PAF ! » qui montent et s'effacent. |
 | `cactus.gd` | Un cactus du désert : il pique l'aura de Gilbert. |
 | `hud.gd` | Le texte en haut de l'écran (aura et whisky). |
@@ -72,6 +73,17 @@ La vie de Gilbert, c'est son **aura** : sa confiance en lui. Il en a **100** au 
 | Toucher un cactus | −10 | `DEGATS` dans `cactus.gd` |
 | Tomber dans le vide | −20 | `DEGATS_CHUTE` dans `player.gd` |
 | Boire une bouteille de whisky | +40 | `SOIN_WHISKY` dans `player.gd` |
+
+## Le bonus du tonneau de whisky
+
+Un tonneau est posé dans chaque niveau (`Prefabs/Tonneau.tscn` : glisse-le dans un niveau pour en ajouter un).
+Quand Gilbert le ramasse, la musique `musique_bonus` se lance et, **tant qu'elle joue** :
+
+- il court aussi vite que sur son poney ;
+- ses balles sont énormes, beaucoup plus rapides, et tuent un bandit en un coup ;
+- il est invincible (sauf s'il tombe dans le vide) et il devient tout doré.
+
+Tous les réglages sont en haut de `player.gd`, partie « Bonus du tonneau de whisky ».
 
 ## Écrire ou changer une cinématique
 

@@ -37,6 +37,7 @@ le jeu est vendu ou publié, il faudra des sons libres de droits.)
 | `chute` | Il tombe dans le vide | Le cri de Dingo (*Goofy holler*) |
 | `mort` | Il n'a plus d'aura | « Wasted » de GTA ou « Directed by Robert B. Weide » |
 | `poney` | Il monte sur El Salvador Destructor | « Yeehaw! » |
+| `tonneau` | Il ramasse un tonneau de whisky (le bonus commence) | « Skrrrah, pap pap » |
 
 ## Les ennemis et les balles
 
@@ -79,6 +80,7 @@ Un nouveau personnage dans une cinématique ? Sa voix s'appelle `voix_` + son no
 | `musique_cinematique` | La cinématique après le train | *Yakety Sax* (Benny Hill) |
 | `musique_desert` | Niveau 2, le désert | Le sifflement du *Bon, la Brute et le Truand* |
 | `musique_poney` | Dès que Gilbert monte sur son poney | *Old Town Road* |
+| `musique_bonus` | Le bonus du tonneau de whisky : **le bonus dure exactement le temps de ce fichier** | ✅ déjà là (*Man's Not Hot*, de 1:40 à 1:50) |
 | `musique_pause` | Pendant la pause (sinon la musique du niveau continue) | Musique d'ascenseur / Wii Shop |
 
 La musique continue quand Gilbert meurt (elle ne recommence pas au début à chaque fois).

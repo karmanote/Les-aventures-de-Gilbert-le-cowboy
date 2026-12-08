@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
 [ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
 [ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
+[ext_resource type="PackedScene" path="res://Prefabs/Tonneau.tscn" id="12_tonneau"]
 [ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
 [ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="10_decor"]
 [ext_resource type="PackedScene" path="res://Prefabs/Cactus.tscn" id="11_cactus"]
@@ -126,6 +127,9 @@ position = Vector2(4400, 565)
 
 [node name="Bouteille4" parent="Bouteilles" instance=ExtResource("8_bouteille")]
 position = Vector2(6650, 430)
+
+[node name="TonneauDeWhisky" parent="." instance=ExtResource("12_tonneau")]
+position = Vector2(4700, 570)
 
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
 position = Vector2(8350, 568)

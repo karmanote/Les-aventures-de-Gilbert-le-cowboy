@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/tonneau.gd" id="1_tonneau"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tonneau"]
+size = Vector2(48, 60)
+
+[node name="Tonneau" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_tonneau")
+
+[node name="Apparence" type="Polygon2D" parent="."]
+color = Color(0.55, 0.32, 0.12, 1)
+polygon = PackedVector2Array(-18, -30, 18, -30, 24, -15, 24, 15, 18, 30, -18, 30, -24, 15, -24, -15)
+
+[node name="CercleHaut" type="Polygon2D" parent="."]
+color = Color(0.3, 0.3, 0.32, 1)
+polygon = PackedVector2Array(-22, -20, 22, -20, 23, -14, -23, -14)
+
+[node name="CercleBas" type="Polygon2D" parent="."]
+color = Color(0.3, 0.3, 0.32, 1)
+polygon = PackedVector2Array(-23, 14, 23, 14, 22, 20, -22, 20)
+
+[node name="Etiquette" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -12.0
+offset_right = 20.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+text = "XXX"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_tonneau")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
