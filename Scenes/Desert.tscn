@@ -54,8 +54,58 @@ position = Vector2(4100, 101)
 taille = Vector2(300, 902)
 couleur = Color(0.8, 0.42, 0.28, 1)
 
+[node name="Sable4" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(10100, 800)
+taille = Vector2(2500, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Mesa2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(9600, 535)
+taille = Vector2(400, 130)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="ArcheDeRoche2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(11050, 101)
+taille = Vector2(300, 902)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="RocherDuCanyon2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(11600, 820)
+taille = Vector2(120, 360)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="Sable5" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(13600, 800)
+taille = Vector2(3500, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Mesa3" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(12600, 535)
+taille = Vector2(400, 130)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="GrandeMesa" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(13050, 490)
+taille = Vector2(300, 220)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="ArcheDeRoche3" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(14800, 101)
+taille = Vector2(300, 902)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
+[node name="Sable6" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(17600, 800)
+taille = Vector2(3900, 400)
+couleur = Color(0.93, 0.78, 0.5, 1)
+
+[node name="Mesa4" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(17200, 535)
+taille = Vector2(400, 130)
+couleur = Color(0.8, 0.42, 0.28, 1)
+
 [node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
-position = Vector2(8650, -200)
+position = Vector2(19650, -200)
 taille = Vector2(100, 2000)
 couleur = Color(0, 0, 0, 0)
 
@@ -78,6 +128,39 @@ position = Vector2(7100, 600)
 
 [node name="Cactus6" parent="Cactus" instance=ExtResource("11_cactus")]
 position = Vector2(7700, 600)
+
+[node name="Cactus7" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(9200, 600)
+
+[node name="Cactus8" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(10300, 600)
+
+[node name="Cactus9" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(10650, 600)
+
+[node name="Cactus10" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(12300, 600)
+
+[node name="Cactus11" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(13600, 600)
+
+[node name="Cactus12" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(14300, 600)
+
+[node name="Cactus13" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(16000, 600)
+
+[node name="Cactus14" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(16400, 600)
+
+[node name="Cactus15" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(16800, 600)
+
+[node name="Cactus16" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(17700, 600)
+
+[node name="Cactus17" parent="Cactus" instance=ExtResource("11_cactus")]
+position = Vector2(18500, 600)
 
 [node name="Ennemis" type="Node2D" parent="."]
 
@@ -111,6 +194,58 @@ direction = 1
 [node name="Bandit9" parent="Ennemis" instance=ExtResource("3_bandit")]
 position = Vector2(7400, 568)
 
+[node name="Bandit10" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(9100, 568)
+direction = 1
+
+[node name="Bandit11" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(9900, 568)
+
+[node name="Bandit12" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(10500, 568)
+direction = 1
+
+[node name="Bandit13" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(10800, 568)
+
+[node name="Bandit14" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13400, 568)
+
+[node name="Bandit15" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13700, 568)
+direction = 1
+
+[node name="Bandit16" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(14100, 568)
+
+[node name="Bandit17" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(14450, 568)
+direction = 1
+
+[node name="Bandit18" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(16200, 568)
+
+[node name="Bandit19" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(16600, 568)
+direction = 1
+
+[node name="Bandit20" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(17550, 568)
+
+[node name="Bandit21" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(17900, 568)
+direction = 1
+
+[node name="Bandit22" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(18200, 568)
+
+[node name="Bandit23" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(18450, 568)
+direction = 1
+
+[node name="Bandit24" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(18700, 568)
+
 [node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
 position = Vector2(5300, 568)
 
@@ -128,11 +263,29 @@ position = Vector2(4400, 565)
 [node name="Bouteille4" parent="Bouteilles" instance=ExtResource("8_bouteille")]
 position = Vector2(6650, 430)
 
+[node name="Bouteille5" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(9600, 435)
+
+[node name="Bouteille6" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(11600, 605)
+
+[node name="Bouteille7" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(13050, 330)
+
+[node name="Bouteille8" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(14800, 565)
+
+[node name="Bouteille9" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(17200, 435)
+
+[node name="Bouteille10" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(18900, 565)
+
 [node name="TonneauDeWhisky" parent="." instance=ExtResource("12_tonneau")]
 position = Vector2(4700, 570)
 
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
-position = Vector2(8350, 568)
+position = Vector2(19250, 568)
 message = "Le village est en vue ! (Le niveau 3 arrive bientôt...)"
 
 [node name="Indices" type="Node2D" parent="."]
@@ -195,6 +348,54 @@ theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 text = "El Salvador Destructor t'attendait !"
+horizontal_alignment = 1
+
+[node name="IndiceRaccourci" type="Label" parent="Indices"]
+offset_left = 8300.0
+offset_top = 380.0
+offset_right = 9200.0
+offset_bottom = 430.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Gilbert maintient que c'est un raccourci."
+horizontal_alignment = 1
+
+[node name="IndiceGrandCanyon" type="Label" parent="Indices"]
+offset_left = 11100.0
+offset_top = 380.0
+offset_right = 11900.0
+offset_bottom = 430.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Encore un canyon ! Saute sur le rocher au milieu."
+horizontal_alignment = 1
+
+[node name="IndiceEscalier" type="Label" parent="Indices"]
+offset_left = 12300.0
+offset_top = 280.0
+offset_right = 13100.0
+offset_bottom = 330.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Grimpe sur les mesas pour la bouteille !"
+horizontal_alignment = 1
+
+[node name="IndiceChampDeCactus" type="Label" parent="Indices"]
+offset_left = 15700.0
+offset_top = 380.0
+offset_right = 16600.0
+offset_bottom = 430.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Le champ de cactus... et tous les bandits du coin."
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("1_player")]

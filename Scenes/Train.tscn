@@ -77,14 +77,91 @@ taille = Vector2(1200, 140)
 modele = "charbon"
 couleur = Color(0.3, 0.3, 0.32, 1)
 
+[node name="Wagon3" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(6650, 570)
+taille = Vector2(1000, 140)
+modele = "voyageurs"
+couleur = Color(0.25, 0.45, 0.3, 1)
+
+[node name="WagonACharbon2" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(7950, 570)
+taille = Vector2(1200, 140)
+modele = "charbon"
+couleur = Color(0.3, 0.3, 0.32, 1)
+
+[node name="Wagon4" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(9300, 570)
+taille = Vector2(1200, 140)
+modele = "voyageurs"
+couleur = Color(0.5, 0.35, 0.6, 1)
+
+[node name="WagonABestiaux2" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(10750, 570)
+taille = Vector2(900, 140)
+modele = "bestiaux"
+couleur = Color(0.55, 0.4, 0.2, 1)
+
+[node name="Wagon5" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(12000, 570)
+taille = Vector2(1200, 140)
+modele = "voyageurs"
+couleur = Color(0.6, 0.2, 0.15, 1)
+
+[node name="WagonACharbon3" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(13450, 570)
+taille = Vector2(1300, 140)
+modele = "charbon"
+couleur = Color(0.35, 0.33, 0.3, 1)
+
+[node name="WagonABestiaux3" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(14800, 570)
+taille = Vector2(1000, 140)
+modele = "bestiaux"
+couleur = Color(0.5, 0.35, 0.18, 1)
+
+[node name="Caisse2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(6450, 460)
+taille = Vector2(120, 80)
+couleur = Color(0.7, 0.5, 0.25, 1)
+
+[node name="PontBas2" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(8000, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="Caisse3" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(9050, 460)
+taille = Vector2(120, 80)
+couleur = Color(0.7, 0.5, 0.25, 1)
+
+[node name="GrosseCaisse" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(9450, 420)
+taille = Vector2(140, 160)
+couleur = Color(0.7, 0.5, 0.25, 1)
+
+[node name="PontBas3" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(11800, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="PontBas4" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(12350, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="Caisse4" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(14600, 460)
+taille = Vector2(120, 80)
+couleur = Color(0.7, 0.5, 0.25, 1)
+
 [node name="Locomotive" parent="Niveau" instance=ExtResource("10_wagon")]
-position = Vector2(6550, 570)
+position = Vector2(16000, 570)
 taille = Vector2(900, 140)
 modele = "locomotive"
 couleur = Color(0.15, 0.15, 0.17, 1)
 
 [node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
-position = Vector2(7150, -200)
+position = Vector2(16750, -200)
 taille = Vector2(100, 2000)
 couleur = Color(0, 0, 0, 0)
 
@@ -111,6 +188,58 @@ position = Vector2(5150, 468)
 position = Vector2(5600, 468)
 direction = 1
 
+[node name="Bandit7" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(6800, 468)
+
+[node name="Bandit8" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(7050, 468)
+direction = 1
+
+[node name="Bandit9" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(8300, 468)
+
+[node name="Bandit10" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(8450, 468)
+direction = 1
+
+[node name="Bandit11" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(9250, 468)
+
+[node name="Bandit12" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(9750, 468)
+direction = 1
+
+[node name="Bandit13" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(10550, 468)
+
+[node name="Bandit14" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(10950, 468)
+direction = 1
+
+[node name="Bandit15" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(12000, 468)
+
+[node name="Bandit16" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13050, 468)
+
+[node name="Bandit17" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13350, 468)
+direction = 1
+
+[node name="Bandit18" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13650, 468)
+
+[node name="Bandit19" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(13900, 468)
+direction = 1
+
+[node name="Bandit20" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(14400, 468)
+
+[node name="Bandit21" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(15050, 468)
+direction = 1
+
 [node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
 position = Vector2(4300, 468)
 
@@ -125,11 +254,32 @@ position = Vector2(2600, 465)
 [node name="Bouteille3" parent="Bouteilles" instance=ExtResource("8_bouteille")]
 position = Vector2(5350, 465)
 
+[node name="Bouteille4" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(6450, 390)
+
+[node name="Bouteille5" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(8000, 465)
+
+[node name="Bouteille6" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(9450, 310)
+
+[node name="Bouteille7" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(11400, 380)
+
+[node name="Bouteille8" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(12075, 465)
+
+[node name="Bouteille9" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(13450, 465)
+
+[node name="Bouteille10" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(15425, 300)
+
 [node name="TonneauDeWhisky" parent="." instance=ExtResource("13_tonneau")]
 position = Vector2(1900, 470)
 
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
-position = Vector2(6850, 468)
+position = Vector2(16300, 468)
 message = "Train sauvé ! (Enfin... presque.)"
 niveau_suivant = "res://Scenes/CinematiqueTrainDesert.tscn"
 
@@ -169,6 +319,54 @@ theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 text = "Dash (Maj) puis Saut = super saut !"
+horizontal_alignment = 1
+
+[node name="IndiceInterminable" type="Label" parent="Indices"]
+offset_left = 6300.0
+offset_top = 300.0
+offset_right = 7100.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Ce train est vraiment long. Gilbert, lui, n'est pas fatigué."
+horizontal_alignment = 1
+
+[node name="IndiceGrandTrou" type="Label" parent="Indices"]
+offset_left = 10000.0
+offset_top = 300.0
+offset_right = 10700.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Gros trou ! Dash (Maj) puis Saut !"
+horizontal_alignment = 1
+
+[node name="IndiceDoublePont" type="Label" parent="Indices"]
+offset_left = 11650.0
+offset_top = 330.0
+offset_right = 12550.0
+offset_bottom = 380.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Deux ponts d'affilée : garde la tête basse !"
+horizontal_alignment = 1
+
+[node name="IndiceGang" type="Label" parent="Indices"]
+offset_left = 12900.0
+offset_top = 300.0
+offset_right = 13800.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Un gang entier sur le charbon. Gilbert adore."
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
