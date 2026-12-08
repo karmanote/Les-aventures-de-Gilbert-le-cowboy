@@ -44,7 +44,7 @@ const BALLE = preload("res://Prefabs/Bullet.tscn")
 const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 
 # Les sons (provisoires : remplace les fichiers dans Assets/Sons par les vrais, en gardant les noms)
-const SON_TIR = preload("res://Assets/Sons/pan.wav")
+const SON_TIR = preload("res://Assets/Sons/revolver.wav")
 const SON_COUP_DE_PIED = preload("res://Assets/Sons/paf.wav")
 const SON_BOIRE = preload("res://Assets/Sons/glouglou.wav")
 const SON_BOUTEILLE = preload("res://Assets/Sons/ding.wav")
