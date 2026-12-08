@@ -43,6 +43,13 @@ const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
 const BALLE = preload("res://Prefabs/Bullet.tscn")
 const ONOMATOPEE = preload("res://Prefabs/Onomatopee.tscn")
 
+# Les sons (provisoires : remplace les fichiers dans Assets/Sons par les vrais, en gardant les noms)
+const SON_TIR = preload("res://Assets/Sons/pan.wav")
+const SON_COUP_DE_PIED = preload("res://Assets/Sons/paf.wav")
+const SON_BOIRE = preload("res://Assets/Sons/glouglou.wav")
+const SON_BOUTEILLE = preload("res://Assets/Sons/ding.wav")
+const SON_AIE = preload("res://Assets/Sons/boing.wav")
+
 
 # --- Variables qui changent pendant le jeu ---
 var etat = "normal"
@@ -153,6 +160,7 @@ func etat_normal():
 
 	elif Input.is_action_just_pressed("drink") and bouteilles > 0 and vie < VIE_MAX and is_on_floor():
 		changer_etat("boire")
+		jouer_son(SON_BOIRE)
 
 
 # Dash : une poussée très rapide, même en l'air
@@ -250,7 +258,7 @@ func tirer(direction, canon):
 	balle.global_position = canon.global_position
 	$Camera2D.trigger_shake(2.0, 8.0)
 	afficher_onomatopee("PAN !", canon.global_position + Vector2(-20, -50))
-	# TODO : effet sonore
+	jouer_son(SON_TIR)
 
 	# Tir derrière : il tend le bras vers l'arrière et tire à l'aveuglette
 	if direction == -1:
@@ -265,6 +273,17 @@ func afficher_onomatopee(mot, endroit):
 	bulle.global_position = endroit
 
 
+# Joue un son. On crée un petit lecteur à chaque fois, pour que plusieurs sons
+# puissent se jouer en même temps, et il se supprime tout seul quand le son est fini.
+func jouer_son(son):
+	var lecteur = AudioStreamPlayer2D.new()
+	lecteur.stream = son
+	lecteur.pitch_scale = randf_range(0.9, 1.1)   # un peu plus aigu ou grave à chaque fois : moins répétitif
+	add_child(lecteur)
+	lecteur.play()
+	lecteur.finished.connect(lecteur.queue_free)
+
+
 # Le coup de pied repousse et assomme tous les ennemis dans la zone devant Gilbert
 func donner_coup_de_pied():
 	for corps in $ZoneCoupDePied.get_overlapping_bodies():
@@ -272,11 +291,13 @@ func donner_coup_de_pied():
 			corps.recevoir_coup_de_pied(POUSSEE_COUP_DE_PIED)
 			$Camera2D.trigger_shake(8.0, 30.0)
 			afficher_onomatopee("PAF !", corps.global_position + Vector2(-30, -80))
+			jouer_son(SON_COUP_DE_PIED)
 
 
 # Appelée par une bouteille quand Gilbert passe dessus
 func ramasser_bouteille():
 	bouteilles += 1
+	jouer_son(SON_BOUTEILLE)
 
 
 # Appelée par El Salvador Destructor quand Gilbert le touche
@@ -310,6 +331,7 @@ func prendre_degats(degats, poussee):
 
 	vie -= degats
 	$Camera2D.trigger_shake(12.0, 40.0)
+	jouer_son(SON_AIE)
 	if vie <= 0:
 		mourir()
 	else:

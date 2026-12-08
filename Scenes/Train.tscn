@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bchhg1qxdakf3" path="res://Prefabs/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://Prefabs/Platform.tscn" id="2_platform"]
+[ext_resource type="PackedScene" path="res://Prefabs/Bandit.tscn" id="3_bandit"]
+[ext_resource type="PackedScene" path="res://Prefabs/KillZone.tscn" id="4_killzone"]
+[ext_resource type="PackedScene" path="res://Prefabs/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://Prefabs/MenuPause.tscn" id="6_menupause"]
+[ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
+[ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
+[ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
+[ext_resource type="PackedScene" path="res://Prefabs/Wagon.tscn" id="10_wagon"]
+[ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="11_decor"]
+[ext_resource type="Script" path="res://Scripts/couche_decor.gd" id="12_couche"]
+
+[node name="Niveau 1 - Train" type="Node2D"]
+
+[node name="Decor" parent="." instance=ExtResource("11_decor")]
+vitesse_train = 1500.0
+
+[node name="Rails" type="Parallax2D" parent="."]
+z_index = -5
+repeat_size = Vector2(2400, 0)
+repeat_times = 3
+autoscroll = Vector2(-1500, 0)
+
+[node name="Dessin" type="Node2D" parent="Rails"]
+script = ExtResource("12_couche")
+motif = "rails"
+hauteur_sol = 682.0
+
+[node name="Niveau" type="Node2D" parent="."]
+
+[node name="MurDebut" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(-150, -200)
+taille = Vector2(100, 2000)
+couleur = Color(0, 0, 0, 0)
+
+[node name="FourgonDeQueue" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(400, 570)
+taille = Vector2(1000, 140)
+modele = "voyageurs"
+couleur = Color(0.45, 0.3, 0.2, 1)
+
+[node name="Wagon1" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(1550, 570)
+taille = Vector2(1000, 140)
+modele = "voyageurs"
+couleur = Color(0.6, 0.2, 0.15, 1)
+
+[node name="Caisse" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(1350, 460)
+taille = Vector2(120, 80)
+couleur = Color(0.7, 0.5, 0.25, 1)
+
+[node name="Wagon2" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(2750, 570)
+taille = Vector2(1000, 140)
+modele = "voyageurs"
+couleur = Color(0.2, 0.35, 0.5, 1)
+
+[node name="PontBas" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(2800, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="WagonABestiaux" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(4100, 570)
+taille = Vector2(800, 140)
+modele = "bestiaux"
+couleur = Color(0.55, 0.4, 0.2, 1)
+
+[node name="WagonACharbon" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(5350, 570)
+taille = Vector2(1200, 140)
+modele = "charbon"
+couleur = Color(0.3, 0.3, 0.32, 1)
+
+[node name="Locomotive" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(6550, 570)
+taille = Vector2(900, 140)
+modele = "locomotive"
+couleur = Color(0.15, 0.15, 0.17, 1)
+
+[node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
+position = Vector2(7150, -200)
+taille = Vector2(100, 2000)
+couleur = Color(0, 0, 0, 0)
+
+[node name="Ennemis" type="Node2D" parent="."]
+
+[node name="Bandit1" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(1650, 468)
+
+[node name="Bandit2" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(1900, 468)
+direction = 1
+
+[node name="Bandit3" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(3100, 468)
+
+[node name="Bandit4" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(3950, 468)
+direction = 1
+
+[node name="Bandit5" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(5150, 468)
+
+[node name="Bandit6" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(5600, 468)
+direction = 1
+
+[node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
+position = Vector2(4300, 468)
+
+[node name="Bouteilles" type="Node2D" parent="."]
+
+[node name="Bouteille1" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(1350, 390)
+
+[node name="Bouteille2" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(2600, 465)
+
+[node name="Bouteille3" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(5350, 465)
+
+[node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
+position = Vector2(6850, 468)
+message = "Train sauvé ! (Enfin... presque.)"
+
+[node name="Indices" type="Node2D" parent="."]
+
+[node name="Titre" type="Label" parent="Indices"]
+offset_left = -100.0
+offset_top = 250.0
+offset_right = 900.0
+offset_bottom = 300.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Niveau 1 : le Train. Gilbert va sauver ce train. Sûrement."
+horizontal_alignment = 1
+
+[node name="IndicePont" type="Label" parent="Indices"]
+offset_left = 2100.0
+offset_top = 330.0
+offset_right = 2800.0
+offset_bottom = 380.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Roulade (V) ou glissade (Ctrl) pour passer dessous !"
+horizontal_alignment = 1
+
+[node name="IndiceSaut" type="Label" parent="Indices"]
+offset_left = 2800.0
+offset_top = 300.0
+offset_right = 3500.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Dash (Maj) puis Saut = super saut !"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(150, 460)
+
+[node name="Vide" parent="." instance=ExtResource("4_killzone")]
+position = Vector2(0, 1000)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="MenuPause" parent="." instance=ExtResource("6_menupause")]

@@ -9,8 +9,11 @@
 [ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
 [ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
 [ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
+[ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="10_decor"]
 
 [node name="Test scene" type="Node2D" unique_id=41313786]
+
+[node name="Decor" parent="." instance=ExtResource("10_decor")]
 
 [node name="Niveau" type="Node2D" parent="."]
 
@@ -81,6 +84,7 @@ position = Vector2(4300, 500)
 
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
 position = Vector2(5550, 504)
+niveau_suivant = "res://Scenes/Train.tscn"
 
 [node name="Player" parent="." instance=ExtResource("1_ko2s7")]
 position = Vector2(150, 500)
