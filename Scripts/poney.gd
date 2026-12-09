@@ -14,6 +14,7 @@ const VITESSE_COURSE_SEULE = 900.0   # la même vitesse que Gilbert à cheval
 const DUREE_COURSE_SEULE = 0.6       # 0,6 s à 900 = environ 540 pixels : assez pour passer l'obstacle
 const HAUTEUR_SUR_LA_TETE = -86      # le poney posé au-dessus du chapeau de Gilbert
 const POUSSEE_FEU = Vector2(80, -40) # le feu pousse un tout petit peu les ennemis
+const DELAI_SON_FEU = 0.2            # le son du lance-flammes démarre 0,2 s après le début du feu
 
 # --- Variables qui changent pendant le jeu ---
 var etat = "attend"
@@ -24,6 +25,7 @@ var temps_course = 0.0      # depuis combien de temps il court tout seul
 # Le son du lance-flammes. Il a son propre lecteur, parce qu'il doit pouvoir
 # s'arrêter net dès qu'on lâche le tir (un son joué avec Sons.jouer, lui, va toujours jusqu'au bout).
 var son_du_feu = AudioStreamPlayer.new()
+var temps_feu = 0.0         # depuis combien de temps il crache du feu sans s'arrêter
 
 
 # Appelée une fois, quand le poney apparaît dans le niveau
@@ -107,12 +109,16 @@ func cracher_du_feu(allume):
 		# La flamme grossit et rétrécit au hasard : ça fait un feu qui bouge
 		$Feu.scale = Vector2(randf_range(0.8, 1.2), randf_range(0.8, 1.2))
 
-	# Le son : il démarre (depuis le début) quand le feu s'allume,
+	# Le son : il démarre (depuis le début) 0,2 s après que le feu s'allume,
 	# et il se coupe net dès que le feu s'éteint
-	if allume and not son_du_feu.playing and son_du_feu.stream != null:
-		son_du_feu.play()
-	elif not allume and son_du_feu.playing:
-		son_du_feu.stop()
+	if allume:
+		temps_feu += get_process_delta_time()   # le temps écoulé depuis l'image d'avant
+		if temps_feu >= DELAI_SON_FEU and not son_du_feu.playing and son_du_feu.stream != null:
+			son_du_feu.play()
+	else:
+		temps_feu = 0.0   # au prochain jet, on recompte les 0,2 s depuis zéro
+		if son_du_feu.playing:
+			son_du_feu.stop()
 
 
 # Le feu brûle tous les ennemis qui sont dans la zone devant le poney.
