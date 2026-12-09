@@ -14,7 +14,7 @@ const VITESSE_COURSE_SEULE = 900.0   # la même vitesse que Gilbert à cheval
 const DUREE_COURSE_SEULE = 0.6       # 0,6 s à 900 = environ 540 pixels : assez pour passer l'obstacle
 const HAUTEUR_SUR_LA_TETE = -86      # le poney posé au-dessus du chapeau de Gilbert
 const POUSSEE_FEU = Vector2(80, -40) # le feu pousse un tout petit peu les ennemis
-const DELAI_SON_FEU = 1.4            # le son du lance-flammes démarre 1,4 s après le début du feu
+const DEBUT_SON_FEU = 1.4            # on saute le début du fichier (1,4 s) pour que le bruit colle au clic
 
 # --- Variables qui changent pendant le jeu ---
 var etat = "attend"
@@ -25,14 +25,15 @@ var temps_course = 0.0      # depuis combien de temps il court tout seul
 # Le son du lance-flammes. Il a son propre lecteur, parce qu'il doit pouvoir
 # s'arrêter net dès qu'on lâche le tir (un son joué avec Sons.jouer, lui, va toujours jusqu'au bout).
 var son_du_feu = AudioStreamPlayer.new()
-var temps_feu = 0.0         # depuis combien de temps il crache du feu sans s'arrêter
 
 
 # Appelée une fois, quand le poney apparaît dans le niveau
 func _ready():
 	son_du_feu.stream = Sons.trouver_son("feu_poney")   # Assets/Sons/feu_poney.mp3 (null s'il n'existe pas)
 	if son_du_feu.stream != null:
-		Sons.mettre_en_boucle(son_du_feu.stream)   # si on reste appuyé longtemps, le son recommence
+		Sons.mettre_en_boucle(son_du_feu.stream)   # si on reste appuyé longtemps, le son recommence...
+		if "loop_offset" in son_du_feu.stream:
+			son_du_feu.stream.loop_offset = DEBUT_SON_FEU   # ...à 1,4 s, et pas au tout début du fichier
 	son_du_feu.volume_db = Sons.VOLUME_BRUITAGES
 	add_child(son_du_feu)
 
@@ -109,16 +110,13 @@ func cracher_du_feu(allume):
 		# La flamme grossit et rétrécit au hasard : ça fait un feu qui bouge
 		$Feu.scale = Vector2(randf_range(0.8, 1.2), randf_range(0.8, 1.2))
 
-	# Le son : il démarre (depuis le début) 1,4 s après que le feu s'allume,
-	# et il se coupe net dès que le feu s'éteint
-	if allume:
-		temps_feu += get_process_delta_time()   # le temps écoulé depuis l'image d'avant
-		if temps_feu >= DELAI_SON_FEU and not son_du_feu.playing and son_du_feu.stream != null:
-			son_du_feu.play()
-	else:
-		temps_feu = 0.0   # au prochain jet, on recompte le délai depuis zéro
-		if son_du_feu.playing:
-			son_du_feu.stop()
+	# Le son : il démarre dès que le feu s'allume, et il se coupe net dès que le feu s'éteint.
+	# play(1.4) = on le joue à partir de 1,4 s dans le fichier : le début du fichier est
+	# trop calme, et sans ça le vrai bruit du lance-flammes arrivait après le clic.
+	if allume and not son_du_feu.playing and son_du_feu.stream != null:
+		son_du_feu.play(DEBUT_SON_FEU)
+	elif not allume and son_du_feu.playing:
+		son_du_feu.stop()
 
 
 # Le feu brûle tous les ennemis qui sont dans la zone devant le poney.
