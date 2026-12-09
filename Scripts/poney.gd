@@ -14,7 +14,7 @@ const VITESSE_COURSE_SEULE = 900.0   # la même vitesse que Gilbert à cheval
 const DUREE_COURSE_SEULE = 0.6       # 0,6 s à 900 = environ 540 pixels : assez pour passer l'obstacle
 const HAUTEUR_SUR_LA_TETE = -86      # le poney posé au-dessus du chapeau de Gilbert
 const POUSSEE_FEU = Vector2(80, -40) # le feu pousse un tout petit peu les ennemis
-const DELAI_SON_FEU = 0.2            # le son du lance-flammes démarre 0,2 s après le début du feu
+const DELAI_SON_FEU = 0.4            # le son du lance-flammes démarre 0,4 s après le début du feu
 
 # --- Variables qui changent pendant le jeu ---
 var etat = "attend"
@@ -109,14 +109,14 @@ func cracher_du_feu(allume):
 		# La flamme grossit et rétrécit au hasard : ça fait un feu qui bouge
 		$Feu.scale = Vector2(randf_range(0.8, 1.2), randf_range(0.8, 1.2))
 
-	# Le son : il démarre (depuis le début) 0,2 s après que le feu s'allume,
+	# Le son : il démarre (depuis le début) 0,4 s après que le feu s'allume,
 	# et il se coupe net dès que le feu s'éteint
 	if allume:
 		temps_feu += get_process_delta_time()   # le temps écoulé depuis l'image d'avant
 		if temps_feu >= DELAI_SON_FEU and not son_du_feu.playing and son_du_feu.stream != null:
 			son_du_feu.play()
 	else:
-		temps_feu = 0.0   # au prochain jet, on recompte les 0,2 s depuis zéro
+		temps_feu = 0.0   # au prochain jet, on recompte le délai depuis zéro
 		if son_du_feu.playing:
 			son_du_feu.stop()
 
