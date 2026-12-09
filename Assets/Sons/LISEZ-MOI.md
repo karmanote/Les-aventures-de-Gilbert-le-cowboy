@@ -38,7 +38,7 @@ le jeu est vendu ou publié, il faudra des sons libres de droits.)
 | `poney` | Il monte sur El Salvador Destructor | « Yeehaw! » |
 | `chute_du_poney` | Il tombe en arrière en faisant une roulade ou une glissade à cheval (sinon : `aie`) | Le « Bonk » |
 | `swap_poney` | Il met le poney sur sa tête, ou remonte dessus (sinon : `poney`) | « It's free real estate » |
-| `feu_poney` | Le poney sur sa tête crache du feu (sinon : `tir`) | Le dragon de Shrek qui rugit |
+| `feu_poney` | Le poney sur la tête crache du feu : le son tourne tant qu'on reste appuyé, se coupe net quand on lâche et repart du début au prochain jet | ✅ déjà là (lance-flammes, de 12 s à 16 s du fichier d'origine) |
 | `tonneau` | Il ramasse un tonneau de whisky (le bonus commence) | « Skrrrah, pap pap » |
 
 ## Les ennemis et les balles

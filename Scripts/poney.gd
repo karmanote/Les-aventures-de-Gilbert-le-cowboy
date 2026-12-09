@@ -21,6 +21,19 @@ var gilbert = null          # Gilbert, quand il est dessus ou qu'il le porte (nu
 var direction_course = 1    # 1 = il court vers la droite, -1 = vers la gauche
 var temps_course = 0.0      # depuis combien de temps il court tout seul
 
+# Le son du lance-flammes. Il a son propre lecteur, parce qu'il doit pouvoir
+# s'arrêter net dès qu'on lâche le tir (un son joué avec Sons.jouer, lui, va toujours jusqu'au bout).
+var son_du_feu = AudioStreamPlayer.new()
+
+
+# Appelée une fois, quand le poney apparaît dans le niveau
+func _ready():
+	son_du_feu.stream = Sons.trouver_son("feu_poney")   # Assets/Sons/feu_poney.mp3 (null s'il n'existe pas)
+	if son_du_feu.stream != null:
+		Sons.mettre_en_boucle(son_du_feu.stream)   # si on reste appuyé longtemps, le son recommence
+	son_du_feu.volume_db = Sons.VOLUME_BRUITAGES
+	add_child(son_du_feu)
+
 
 # Appelée à chaque image
 func _process(delta):
@@ -76,6 +89,7 @@ func changer_de_place():
 		etat = "sur_la_tete"
 	elif etat == "sur_la_tete":
 		etat = "monte"
+		cracher_du_feu(false)   # de retour sous Gilbert : il arrête de cracher du feu
 
 
 # Si le poney était sur la tête de Gilbert, on le repose par terre, à ses pieds
@@ -86,11 +100,19 @@ func descendre_au_sol():
 
 
 # Montre (ou cache) la flamme devant la bouche du poney
+# (Gilbert l'appelle à chaque image : allume = vrai tant qu'on reste appuyé sur le tir)
 func cracher_du_feu(allume):
 	$Feu.visible = allume
 	if allume:
 		# La flamme grossit et rétrécit au hasard : ça fait un feu qui bouge
 		$Feu.scale = Vector2(randf_range(0.8, 1.2), randf_range(0.8, 1.2))
+
+	# Le son : il démarre (depuis le début) quand le feu s'allume,
+	# et il se coupe net dès que le feu s'éteint
+	if allume and not son_du_feu.playing and son_du_feu.stream != null:
+		son_du_feu.play()
+	elif not allume and son_du_feu.playing:
+		son_du_feu.stop()
 
 
 # Le feu brûle tous les ennemis qui sont dans la zone devant le poney.

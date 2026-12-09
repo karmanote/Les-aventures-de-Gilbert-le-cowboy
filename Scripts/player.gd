@@ -372,7 +372,7 @@ func faire_cracher_le_feu():
 	if temps_bonus > 0:
 		degats = DEGATS_SUPER_BALLE    # avec le bonus du tonneau, le feu aussi tue en un coup
 	mon_poney.bruler_les_ennemis(degats)
-	Sons.jouer("feu_poney", "tir")     # pas de son de feu ? on joue le tir normal
+	# (pas de Sons.jouer ici : le son du feu est joué en continu par le poney, voir cracher_du_feu dans poney.gd)
 	$Camera2D.secouer(2.0, 8.0)        # toute petite secousse, comme un tir
 	afficher_onomatopee("FWOOSH !", mon_poney.global_position + Vector2(120, -40))
 
