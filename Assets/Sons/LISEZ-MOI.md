@@ -21,6 +21,7 @@ le jeu est vendu ou publié, il faudra des sons libres de droits.)
 |---|---|---|
 | `tir` | Gilbert tire devant | ✅ déjà là (ton revolver) |
 | `tir_derriere` | Il tire derrière lui à l'aveuglette (sinon : `tir`) | Erreur de Windows XP |
+| `rechargement` | Il recharge son barillet (tout seul quand il est vide, ou avec la touche T) | Le « clic clic » d'un revolver de western |
 | `saut` | Il saute | « Yippee » (la petite créature) |
 | `saut_avec_elan` | Il saute juste après un dash (sinon : `saut`) | « I believe I can fly » |
 | `atterrissage` | Il retombe par terre | Vine boom |

@@ -9,12 +9,13 @@ script = ExtResource("1_hud")
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 400.0
-offset_bottom = 84.0
+offset_bottom = 120.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
 text = "Aura : 100 / 100
-Whisky : 0"
+Whisky : 0
+Balles : 6 / 6"
 
 [node name="Message" type="Label" parent="."]
 anchors_preset = 8
@@ -48,4 +49,4 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
 text = "Q / D : bouger    Espace : sauter    Clic gauche : tirer devant    Clic droit : tirer derrière
-Maj : dash    Ctrl : glissade    V : roulade    F : coup de pied    E : boire    Échap : pause"
+Maj : dash    Ctrl : glissade    V : roulade    F : coup de pied    E : boire    T : recharger    Échap : pause"

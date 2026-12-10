@@ -12,5 +12,11 @@ func _process(_delta):
 	$Stats.text = "Aura : " + str(gilbert.vie) + " / " + str(gilbert.VIE_MAX)
 	$Stats.text += "\nWhisky : " + str(gilbert.bouteilles)
 
+	# Le barillet : combien de balles il reste, ou "Rechargement..." pendant qu'il recharge
+	if gilbert.temps_rechargement > 0:
+		$Stats.text += "\nBalles : rechargement..."
+	else:
+		$Stats.text += "\nBalles : " + str(gilbert.balles_dans_barillet) + " / " + str(gilbert.TAILLE_BARILLET)
+
 	if gilbert.etat == "mort":
 		$Message.text = "Gilbert a mordu la poussière..."

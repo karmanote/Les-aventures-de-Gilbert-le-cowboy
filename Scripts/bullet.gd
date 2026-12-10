@@ -1,14 +1,14 @@
 extends Area2D
 ## Balle en plastique tirée par Gilbert. Elle va tout droit.
 
-const VITESSE = 600.0     # balles en plastique, assez lentes
+const VITESSE = 1200.0    # balles en plastique, mais elles filent vite (avant : 600)
 const DEGATS = 10
 const RECUL = Vector2(150, -100)   # la petite poussée donnée à ce qu'elle touche (vers l'avant et vers le haut)
 
 var direction = 1         # 1 = devant (droite), -1 = derrière (gauche)
 var vitesse = VITESSE     # Gilbert peut la changer (le bonus du tonneau tire des balles plus rapides)
 var degats = DEGATS       # pareil : avec le bonus, une balle tue un bandit d'un coup
-var duree_de_vie = 1.5    # secondes avant de disparaître si elle ne touche rien
+var duree_de_vie = 1.0    # secondes avant de disparaître si elle ne touche rien
 
 
 # Appelée à chaque image : la balle avance, et disparaît au bout d'un moment

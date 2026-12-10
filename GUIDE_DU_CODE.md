@@ -25,7 +25,7 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
 | `bonus_geant.gd` | La boîte XXL : Gilbert devient géant. |
 | `onomatopee.gd` | Les « PAN ! » et « PAF ! » qui montent et s'effacent. |
 | `cactus.gd` | Un cactus du désert : il pique l'aura de Gilbert. |
-| `hud.gd` | Le texte en haut de l'écran (aura et whisky). |
+| `hud.gd` | Le texte en haut de l'écran (aura, whisky et balles dans le barillet). |
 | `menu_pause.gd` | Le menu pause (touche Échap). |
 | `fin_du_niveau.gd` | Le panneau de fin : on passe au niveau suivant. |
 | `personnage.gd` | Dessine un personnage de cinématique (couleurs, chapeau, accessoire). |

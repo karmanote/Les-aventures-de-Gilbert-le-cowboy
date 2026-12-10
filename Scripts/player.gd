@@ -28,8 +28,12 @@ extends CharacterBody2D
 # Se déplacer
 const VITESSE = 450.0
 const VITESSE_A_CHEVAL = 900.0  # sur son poney El Salvador Destructor
-const VITESSE_SAUT = -800.0     # négatif = vers le haut (dans Godot, y grandit vers le bas)
+const VITESSE_SAUT = -900.0     # négatif = vers le haut (dans Godot, y grandit vers le bas). Avant : -800
 const COEF_GRAVITE = 2          # 2 = il retombe deux fois plus fort que la gravité normale
+
+# Des petites aides pour que les sauts soient plus faciles à réussir
+const DELAI_APRES_LE_BORD = 0.12   # on peut encore sauter pendant 0,12 s après avoir quitté le bord d'une plateforme
+const MEMOIRE_DU_SAUT = 0.12       # un appui sur Espace un peu trop tôt (juste avant d'atterrir) est retenu 0,12 s
 
 # Dash
 const VITESSE_DASH = 1100.0
@@ -52,6 +56,10 @@ const ATTENTE_ENTRE_TIRS = 0.5  # temps à attendre entre deux tirs
 const HAUTEUR_CANON_A_CHEVAL = -22  # assis sur la selle, il tire de plus haut
 const HAUTEUR_CANON_A_PIED = 6      # la hauteur normale du canon (celle de la scène Player)
 
+# Le barillet du revolver : 6 balles, puis il faut recharger (mais les munitions sont illimitées)
+const TAILLE_BARILLET = 6       # le nombre de balles dans le barillet
+const DUREE_RECHARGEMENT = 1.0  # le temps pour remettre les 6 balles
+
 # Le poney El Salvador Destructor
 const POUSSEE_CHUTE_DU_PONEY = Vector2(300, -450)  # roulade ou glissade à cheval : il tombe en arrière
 const DUREE_CHUTE_DU_PONEY = 0.7                   # le temps qu'il reste par terre, tout bête
@@ -65,7 +73,7 @@ const DUREE_COUP_DE_PIED = 0.3
 
 # Bonus du tonneau de whisky : pendant toute la musique du bonus, Gilbert est surpuissant
 const DUREE_BONUS_SI_PAS_DE_MUSIQUE = 10.0   # normalement le bonus dure aussi longtemps que musique_bonus
-const VITESSE_SUPER_BALLE = 1400.0           # les balles normales vont à 600
+const VITESSE_SUPER_BALLE = 2000.0           # les balles normales vont à 1200
 const DEGATS_SUPER_BALLE = 9999              # de quoi tuer n'importe quel bandit en un coup
 const TAILLE_SUPER_BALLE = 2.5               # 2.5 = deux fois et demie plus grosse
 const COULEUR_BONUS = Color(1, 0.8, 0.2)     # Gilbert devient tout doré
@@ -112,6 +120,10 @@ var temps_bras_arriere = 0.0   # tant que c'est plus grand que 0, Gilbert tend l
 var temps_invincible = 0.0     # tant que c'est plus grand que 0, Gilbert ne prend pas de dégâts
 var peut_dasher_en_lair = true # un seul dash en l'air, jusqu'à ce qu'on retouche le sol
 var saut_avec_elan = false     # vrai pendant un saut fait juste après un dash : il garde sa vitesse
+var temps_depuis_le_sol = 0.0  # depuis combien de secondes Gilbert ne touche plus le sol
+var temps_memoire_saut = 0.0   # tant que c'est plus grand que 0, un appui sur Espace attend d'être utilisé
+var balles_dans_barillet = TAILLE_BARILLET  # les balles qu'il reste avant de devoir recharger
+var temps_rechargement = 0.0   # tant que c'est plus grand que 0, Gilbert recharge (il ne peut pas tirer)
 var a_cheval = false           # vrai quand Gilbert est monté sur El Salvador Destructor
 var poney_sur_la_tete = false  # vrai quand Gilbert porte son poney sur la tête (le "swap")
 var mon_poney = null           # le poney, quand Gilbert est dessus ou le porte (null = pas de poney)
@@ -144,6 +156,7 @@ func _physics_process(delta):
 	temps_invincible -= delta
 	compter_le_bonus(delta)
 	compter_le_geant(delta)
+	gerer_rechargement(delta)
 
 	# La gravité (sauf pendant le dash)
 	if not is_on_floor() and etat != "dash":
@@ -153,6 +166,14 @@ func _physics_process(delta):
 	if is_on_floor():
 		peut_dasher_en_lair = true
 		saut_avec_elan = false
+		temps_depuis_le_sol = 0.0
+	else:
+		temps_depuis_le_sol += delta
+
+	# On retient l'appui sur Espace pendant un petit moment (voir peut_sauter plus bas)
+	temps_memoire_saut -= delta
+	if Input.is_action_just_pressed("ui_accept"):
+		temps_memoire_saut = MEMOIRE_DU_SAUT
 
 	# Ce que fait Gilbert dépend de son état
 	match etat:
@@ -201,8 +222,8 @@ func etat_normal():
 			velocity.x = move_toward(velocity.x, 0, vitesse / 2)   # on lâche : il freine (en 2 images)
 
 	# Sauter
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = VITESSE_SAUT
+	if peut_sauter():
+		sauter()
 		Sons.jouer("saut")
 
 	gerer_tir()
@@ -259,8 +280,8 @@ func etat_dash():
 	gerer_tir()
 
 	# Dash + saut : Gilbert saute en gardant la vitesse du dash, il va beaucoup plus loin !
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = VITESSE_SAUT
+	if peut_sauter():
+		sauter()
 		saut_avec_elan = true
 		Sons.jouer("saut_avec_elan", "saut")   # s'il n'y a pas de son spécial, on joue le saut normal
 		changer_etat("normal")
@@ -338,6 +359,22 @@ func direction_choisie():
 	return 1
 
 
+# Gilbert peut sauter si on a appuyé sur Espace il y a très peu de temps (la "mémoire du saut")
+# ET s'il touche le sol, ou s'il vient juste de quitter le bord (le "délai après le bord").
+# Ces deux petites aides rendent les sauts beaucoup plus faciles à réussir.
+func peut_sauter():
+	var a_appuye_sur_saut = temps_memoire_saut > 0
+	var presque_au_sol = temps_depuis_le_sol <= DELAI_APRES_LE_BORD
+	return a_appuye_sur_saut and presque_au_sol
+
+
+# Le saut lui-même : Gilbert part vers le haut
+func sauter():
+	velocity.y = VITESSE_SAUT
+	temps_memoire_saut = 0.0                 # l'appui sur Espace est utilisé : on l'oublie
+	temps_depuis_le_sol = DELAI_APRES_LE_BORD + 1.0   # pour ne pas pouvoir re-sauter en l'air juste après
+
+
 # Clic gauche = tirer devant (à droite), clic droit = tirer derrière (à gauche)
 # On peut rester appuyé : Gilbert tire une balle toutes les 0,5 seconde
 func gerer_tir():
@@ -347,15 +384,19 @@ func gerer_tir():
 	if Input.is_action_pressed("shoot_forward"):
 		if poney_sur_la_tete:
 			faire_cracher_le_feu()   # le poney sur la tête remplace le revolver de devant
-		else:
+		elif temps_rechargement <= 0:
 			tirer(1, $CanonDevant)
-	elif Input.is_action_pressed("shoot_backward"):
+	elif Input.is_action_pressed("shoot_backward") and temps_rechargement <= 0:
 		tirer(-1, $CanonDerriere)
+	# (pendant le rechargement, le revolver ne tire pas, mais le feu du poney marche toujours)
 
 
 # Fait apparaître une balle au bout du canon choisi
 func tirer(direction, canon):
 	attente_tir = ATTENTE_ENTRE_TIRS
+	balles_dans_barillet -= 1
+	if balles_dans_barillet <= 0:
+		commencer_rechargement()   # le barillet est vide : Gilbert recharge tout seul
 	var balle = BALLE.instantiate()
 	balle.direction = direction
 	# Avec le bonus du tonneau : une super balle, énorme, rapide, qui tue en un coup
@@ -374,6 +415,28 @@ func tirer(direction, canon):
 	else:
 		Sons.jouer("tir_derriere", "tir")   # s'il n'y a pas de son spécial, on joue le tir normal
 		temps_bras_arriere = ATTENTE_ENTRE_TIRS + 0.1   # un peu plus que l'attente : le bras reste tendu si on tire en continu
+
+
+# À chaque image : le rechargement avance. On peut aussi recharger quand on veut avec la touche T.
+func gerer_rechargement(delta):
+	# Touche T : recharger à la main (inutile si le barillet est déjà plein)
+	if Input.is_action_just_pressed("recharger") and etat != "mort" and balles_dans_barillet < TAILLE_BARILLET:
+		commencer_rechargement()
+
+	if temps_rechargement <= 0:
+		return   # pas de rechargement en cours
+	temps_rechargement -= delta
+	if temps_rechargement <= 0:
+		balles_dans_barillet = TAILLE_BARILLET   # c'est fini : les 6 balles sont de retour
+
+
+# Gilbert commence à remettre des balles dans son barillet
+func commencer_rechargement():
+	if temps_rechargement > 0:
+		return   # il est déjà en train de recharger
+	temps_rechargement = DUREE_RECHARGEMENT
+	Sons.jouer("rechargement")   # (s'il n'y a pas de fichier, on n'entend rien)
+	afficher_onomatopee("CLIC CLIC...", global_position + Vector2(-40, -90))
 
 
 # Le poney sur la tête crache du feu et brûle les ennemis devant lui
