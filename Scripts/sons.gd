@@ -41,7 +41,7 @@ const DEBUT_MUSIQUE_MORT = 2.5     # elle démarre à 2,5 s dans le fichier...
 const FIN_MUSIQUE_MORT = 7.0       # ...et finit à 7 s dans le fichier (fondu compris)
 const FONDU_FIN_MORT = 1.5         # le volume baisse doucement pendant les 1,5 dernières secondes
 const DUREE_FONDU_MORT = 3.0       # quand Gilbert réapparaît, le volume baisse pendant 3 s
-# (combien de temps elle joue avant qu'il réapparaisse : c'est ATTENTE_APRES_MORT dans player.gd)
+# (Gilbert réapparaît pile quand le son de mort est fini, fondu compris)
 
 # La musique de chaque scène. À gauche : le nom du fichier de la scène (sans ".tscn").
 # À droite : le nom du fichier de musique à jouer (dans Assets/Sons).

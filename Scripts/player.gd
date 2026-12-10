@@ -56,8 +56,8 @@ const HAUTEUR_CANON_A_PIED = 6      # la hauteur normale du canon (celle de la s
 const POUSSEE_CHUTE_DU_PONEY = Vector2(300, -450)  # roulade ou glissade à cheval : il tombe en arrière
 const DUREE_CHUTE_DU_PONEY = 0.7                   # le temps qu'il reste par terre, tout bête
 const DEGATS_FEU = 10   # le poney sur la tête crache du feu au même rythme que le revolver
-                        # (une fois toutes les 0,5 s) et fait les mêmes dégâts qu'une balle (10) :
-                        # le feu fait donc exactement autant de dégâts par seconde que le revolver
+						# (une fois toutes les 0,5 s) et fait les mêmes dégâts qu'une balle (10) :
+						# le feu fait donc exactement autant de dégâts par seconde que le revolver
 
 # Coup de pied
 const POUSSEE_COUP_DE_PIED = Vector2(600, -300)  # le coup de pied ne fait pas de dégâts : il repousse
@@ -78,7 +78,7 @@ const DEGATS_CHUTE = 20        # l'aura perdue quand Gilbert tombe dans le vide 
 const DUREE_BOIRE = 1.6        # la durée du son (il boit, puis il rote)
 const DUREE_TOUCHE = 0.25      # Gilbert est sonné pendant ce temps après un coup
 const DUREE_INVINCIBLE = 1.0   # temps sans prendre de dégâts après un coup
-const ATTENTE_APRES_MORT = 8.0 # temps avant de recommencer le niveau (pendant ce temps, la musique de mort joue à fond)
+# (Le temps avant de recommencer le niveau = la durée du son de mort, voir mourir() plus bas)
 
 # Les choses que Gilbert fait apparaître dans le niveau (préchargées une fois pour toutes)
 
@@ -553,7 +553,8 @@ func mourir():
 	changer_etat("mort")
 	Sons.jouer_musique_de_mort()   # elle joue jusqu'à ce qu'il réapparaisse, puis s'efface doucement
 	# "await" = on attend ici sans bloquer le jeu (false = le chrono s'arrête pendant la pause)...
-	await get_tree().create_timer(ATTENTE_APRES_MORT, false).timeout
+	var duree_du_son_de_mort = Sons.FIN_MUSIQUE_MORT - Sons.DEBUT_MUSIQUE_MORT   # 7 - 2,5 = 4,5 s : il réapparaît pile à la fin du fondu
+	await get_tree().create_timer(duree_du_son_de_mort, false).timeout
 	get_tree().reload_current_scene()   # ...puis on recommence le niveau
 
 
