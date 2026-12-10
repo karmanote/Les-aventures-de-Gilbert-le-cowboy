@@ -7,7 +7,7 @@ extends CharacterBody2D
 const VITESSE = 120.0
 const COEF_GRAVITE = 2
 const VIE_DEPART = 30            # une balle enlève 10 : il faut 3 balles
-const DEGATS_CONTACT = 20        # l'aura que Gilbert perd quand il touche un bandit (sur 100)
+const DEGATS_CONTACT = 35        # l'aura que Gilbert perd quand il touche un bandit (sur 100)
 const POUSSEE_CONTACT = 350      # la force avec laquelle Gilbert est repoussé
 
 const FREINAGE_ASSOMME = 20      # assommé, il ralentit de ce nombre à chaque image
