@@ -38,7 +38,8 @@ const VOLUME_DE_CHAQUE_SON = {
 
 # La musique de mort (en secondes)
 const DEBUT_MUSIQUE_MORT = 2.5     # elle démarre à 2,5 s dans le fichier...
-const FIN_MUSIQUE_MORT = 5.0       # ...et s'arrête à 5 s dans le fichier
+const FIN_MUSIQUE_MORT = 7.0       # ...et finit à 7 s dans le fichier (fondu compris)
+const FONDU_FIN_MORT = 1.5         # le volume baisse doucement pendant les 1,5 dernières secondes
 const DUREE_FONDU_MORT = 3.0       # quand Gilbert réapparaît, le volume baisse pendant 3 s
 # (combien de temps elle joue avant qu'il réapparaisse : c'est ATTENTE_APRES_MORT dans player.gd)
 
@@ -192,10 +193,11 @@ func jouer_musique_de_mort():
 	lecteur_mort.volume_db = VOLUME_MUSIQUE
 	lecteur_mort.play(DEBUT_MUSIQUE_MORT)   # play(2.5) = on commence à 2,5 s dans le fichier
 
-	# On l'arrête quand on arrive à 5 s dans le fichier (donc après 5 - 2,5 = 2,5 s de son)
+	# On la laisse jouer, puis le volume baisse, pour finir à 7 s dans le fichier
 	fondu_mort = create_tween()
-	fondu_mort.tween_interval(FIN_MUSIQUE_MORT - DEBUT_MUSIQUE_MORT)   # on attend...
-	fondu_mort.tween_callback(lecteur_mort.stop)                        # ...puis on coupe
+	fondu_mort.tween_interval(FIN_MUSIQUE_MORT - DEBUT_MUSIQUE_MORT - FONDU_FIN_MORT)   # on attend...
+	fondu_mort.tween_property(lecteur_mort, "volume_db", -60.0, FONDU_FIN_MORT)   # ...le volume baisse...
+	fondu_mort.tween_callback(lecteur_mort.stop)   # ...puis on coupe
 
 
 # Appelée quand une nouvelle scène commence (donc quand Gilbert réapparaît).
