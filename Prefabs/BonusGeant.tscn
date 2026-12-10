@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/bonus_geant.gd" id="1_geant"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_geant"]
+size = Vector2(52, 64)
+
+[node name="BonusGeant" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_geant")
+
+[node name="Boite" type="Polygon2D" parent="."]
+color = Color(0.15, 0.35, 0.8, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 32, -24, 32)
+
+[node name="Couvercle" type="Polygon2D" parent="."]
+color = Color(0.95, 0.75, 0.1, 1)
+polygon = PackedVector2Array(-26, -32, 26, -32, 26, -22, -26, -22)
+
+[node name="Etiquette" type="Label" parent="."]
+offset_left = -24.0
+offset_top = -14.0
+offset_right = 24.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "XXL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_geant")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

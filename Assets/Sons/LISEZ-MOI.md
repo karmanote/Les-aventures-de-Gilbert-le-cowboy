@@ -39,6 +39,9 @@ le jeu est vendu ou publié, il faudra des sons libres de droits.)
 | `chute_du_poney` | Il tombe en arrière en faisant une roulade ou une glissade à cheval (sinon : `aie`) | Le « Bonk » |
 | `swap_poney` | Il met le poney sur sa tête, ou remonte dessus (sinon : `poney`) | « It's free real estate » |
 | `feu_poney` | Le poney sur la tête crache du feu : le son tourne tant qu'on reste appuyé, se coupe net quand on lâche et repart du début au prochain jet | ✅ déjà là (lance-flammes, de 12 s à 16 s du fichier d'origine) |
+| `geant` | Il ramasse la boîte XXL (il devient géant) | « AND HIS NAME IS... » |
+| `ecrase` | Gilbert géant écrase un bandit | Le « bonk » |
+| `mur_casse` | Gilbert géant casse un mur sous lequel il fallait glisser | Le verre qui se brise |
 | `tonneau` | Il ramasse un tonneau de whisky (le bonus commence) | « Skrrrah, pap pap » |
 
 ## Les ennemis et les balles
@@ -83,6 +86,7 @@ Un nouveau personnage dans une cinématique ? Sa voix s'appelle `voix_` + son no
 | `musique_desert` | Niveau 2, le désert | Le sifflement du *Bon, la Brute et le Truand* |
 | `musique_poney` | Dès que Gilbert monte sur son poney | *Old Town Road* |
 | `musique_mort` | Gilbert meurt : coupe la musique du niveau et joue le fichier de 2,5 s à 5 s (`DEBUT_MUSIQUE_MORT` et `FIN_MUSIQUE_MORT` en haut de `sons.gd`) | Le son de Windows XP (à déposer) |
+| `musique_geant` | Le bonus géant : **le bonus dure exactement le temps de ce fichier** | ✅ déjà là (thème de John Cena, 12 s à partir de 9,8 s, avec 2 s de fondu à la fin) |
 | `musique_bonus` | Le bonus du tonneau de whisky : **le bonus dure exactement le temps de ce fichier** | ✅ déjà là (*Man's Not Hot*, 15 s à partir de 1:40, le son baisse doucement sur les 4 dernières secondes) |
 | `musique_pause` | Pendant la pause (sinon la musique du niveau continue) | Musique d'ascenseur / Wii Shop |
 

@@ -70,6 +70,13 @@ const DEGATS_SUPER_BALLE = 9999              # de quoi tuer n'importe quel bandi
 const TAILLE_SUPER_BALLE = 2.5               # 2.5 = deux fois et demie plus grosse
 const COULEUR_BONUS = Color(1, 0.8, 0.2)     # Gilbert devient tout doré
 
+# Bonus géant (la boîte XXL) : pendant toute sa musique, Gilbert devient immense
+const TAILLE_GEANT = 3.0                     # 3 = trois fois plus grand
+const DUREE_GEANT_SI_PAS_DE_MUSIQUE = 12.0   # normalement le bonus dure aussi longtemps que musique_geant
+const ZOOM_GEANT = 0.6                       # la caméra recule pour qu'on voie Gilbert en entier
+const DEGATS_ECRASEMENT = 9999               # un bandit écrasé ne se relève pas
+const HAUTEUR_GILBERT = 64                   # la taille de sa hitbox debout (voir HitboxDebout dans Player.tscn)
+
 # Vie (l'aura de Gilbert) et whisky
 # Sa vie, c'est son "aura" : sa confiance en lui. Il en a 100 au maximum.
 const VIE_MAX = 100
@@ -111,6 +118,9 @@ var mon_poney = null           # le poney, quand Gilbert est dessus ou le porte 
 var point_de_depart = Vector2.ZERO  # là où il revient s'il tombe dans le vide
 var temps_bonus = 0.0          # tant que c'est plus grand que 0, Gilbert a le bonus du tonneau
 var musique_avant_bonus = ""   # la musique à remettre quand le bonus est fini
+var temps_geant = 0.0          # tant que c'est plus grand que 0, Gilbert est géant
+var musique_avant_geant = ""   # la musique à remettre quand il redevient normal
+var zone_geant = null          # la grande zone autour de Gilbert géant : tout ce qui est dedans est écrasé
 
 
 # =========================================================================
@@ -133,6 +143,7 @@ func _physics_process(delta):
 	temps_bras_arriere -= delta
 	temps_invincible -= delta
 	compter_le_bonus(delta)
+	compter_le_geant(delta)
 
 	# La gravité (sauf pendant le dash)
 	if not is_on_floor() and etat != "dash":
@@ -435,6 +446,80 @@ func compter_le_bonus(delta):
 		Sons.changer_musique(musique_avant_bonus)   # retour à la musique normale
 
 
+# =========================================================================
+# LE BONUS GÉANT
+# =========================================================================
+
+# Appelée par la boîte XXL quand Gilbert passe dessus : il devient immense !
+func ramasser_bonus_geant():
+	# Le bonus dure exactement le temps de sa musique (si elle existe)
+	var musique = Sons.trouver_son("musique_geant")
+	if musique != null:
+		temps_geant = musique.get_length()
+	else:
+		temps_geant = DUREE_GEANT_SI_PAS_DE_MUSIQUE
+
+	# On retient la musique d'avant pour la remettre à la fin
+	if Sons.musique_en_cours != "musique_geant":
+		musique_avant_geant = Sons.musique_en_cours
+	Sons.jouer("geant")
+	Sons.changer_musique("")              # on coupe d'abord, pour que la musique reparte du début
+	Sons.changer_musique("musique_geant")
+
+	creer_zone_geant()
+	$Camera2D.zoomer_vers(ZOOM_GEANT)     # la caméra recule
+	$Camera2D.secouer(15.0, 20.0)         # BOUM, il grandit
+
+
+# Fabrique la grande zone qui écrase tout, si elle n'existe pas encore.
+# Elle est un peu plus large que Gilbert géant : comme ça, les murs sont cassés
+# AVANT qu'il ne se cogne dedans.
+func creer_zone_geant():
+	if zone_geant != null:
+		return   # déjà fabriquée
+	zone_geant = Area2D.new()
+	zone_geant.collision_layer = 0   # personne ne la "voit"...
+	zone_geant.collision_mask = 1 + 4   # ...mais elle voit le Monde (1, les murs) et les Ennemis (4)
+
+	var forme = RectangleShape2D.new()
+	var hauteur = HAUTEUR_GILBERT * TAILLE_GEANT
+	forme.size = Vector2(hauteur + 100, hauteur)   # 100 = la marge devant et derrière lui
+	var collision = CollisionShape2D.new()
+	collision.shape = forme
+	# Gilbert géant a toujours les pieds au même endroit : la zone monte au-dessus de ses pieds
+	collision.position = Vector2(0, HAUTEUR_GILBERT / 2.0 - hauteur / 2.0)
+	zone_geant.add_child(collision)
+	add_child(zone_geant)
+
+
+# À chaque image : le chrono du bonus géant descend, et Gilbert écrase tout ce qu'il touche
+func compter_le_geant(delta):
+	if temps_geant <= 0:
+		return   # il n'est pas géant en ce moment
+	temps_geant -= delta
+	ecraser_tout()
+	if temps_geant <= 0:
+		# Fin du bonus : il redevient petit
+		Sons.changer_musique(musique_avant_geant)
+		$Camera2D.zoomer_vers(1.0)
+
+
+# Tout ce qui est dans la grande zone est écrasé (les ennemis) ou cassé (les murs)
+func ecraser_tout():
+	for corps in zone_geant.get_overlapping_bodies():
+		if corps.is_in_group("MurCassable"):
+			# Un mur sous lequel il fallait glisser : CRAC, il n'existe plus
+			afficher_onomatopee("CRAC !", corps.global_position + Vector2(0, 300))
+			Sons.jouer("mur_casse")
+			$Camera2D.secouer(12.0, 30.0)
+			corps.queue_free()
+		elif corps != self and corps.has_method("prendre_degats"):
+			# Un ennemi : il est écrasé comme une crêpe
+			afficher_onomatopee("SPLATCH !", corps.global_position + Vector2(-40, -80))
+			Sons.jouer("ecrase")
+			corps.prendre_degats(DEGATS_ECRASEMENT, Vector2(0, -300))
+
+
 # Appelée par El Salvador Destructor quand Gilbert le touche.
 # "poney" = le poney qui appelle : Gilbert le retient pour pouvoir lui parler ensuite.
 func monter_sur_poney(poney):
@@ -515,7 +600,7 @@ func peut_se_relever():
 # Appelée par les ennemis quand ils touchent Gilbert.
 # "son" (pas obligatoire) = le bruit qu'il fait : "aie" par défaut, le cactus envoie "aie_cactus".
 func prendre_degats(degats, poussee, son = "aie"):
-	if etat == "mort" or etat == "roulade" or temps_invincible > 0 or temps_bonus > 0:
+	if etat == "mort" or etat == "roulade" or temps_invincible > 0 or temps_bonus > 0 or temps_geant > 0:
 		return  # pas de dégâts ! (le bonus du tonneau rend invincible)
 
 	vie -= degats
@@ -596,6 +681,12 @@ func mettre_a_jour_apparence():
 	if poney_sur_la_tete:
 		var crache = Input.is_action_pressed("shoot_forward") and (etat == "normal" or etat == "dash")
 		mon_poney.cracher_du_feu(crache)
+
+	# Géant : tout le dessin est agrandi. On le remonte pour que ses pieds restent par terre
+	# (sinon il grandirait autant vers le bas que vers le haut, et s'enfoncerait dans le sol)
+	if temps_geant > 0:
+		$Apparence.scale *= TAILLE_GEANT
+		$Apparence.position.y = $Apparence.position.y * TAILLE_GEANT - (TAILLE_GEANT - 1) * HAUTEUR_GILBERT / 2.0
 
 	# Tout doré pendant le bonus du tonneau
 	if temps_bonus > 0:

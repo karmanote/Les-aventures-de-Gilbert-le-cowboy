@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Prefabs/Poney.tscn" id="7_poney"]
 [ext_resource type="PackedScene" path="res://Prefabs/Bouteille.tscn" id="8_bouteille"]
 [ext_resource type="PackedScene" path="res://Prefabs/Tonneau.tscn" id="13_tonneau"]
+[ext_resource type="PackedScene" path="res://Prefabs/BonusGeant.tscn" id="14_geant"]
 [ext_resource type="PackedScene" path="res://Prefabs/FinDuNiveau.tscn" id="9_fin"]
 [ext_resource type="PackedScene" path="res://Prefabs/Wagon.tscn" id="10_wagon"]
 [ext_resource type="PackedScene" path="res://Prefabs/Decor.tscn" id="11_decor"]
@@ -60,7 +61,7 @@ taille = Vector2(1000, 140)
 modele = "voyageurs"
 couleur = Color(0.2, 0.35, 0.5, 1)
 
-[node name="PontBas" parent="Niveau" instance=ExtResource("2_platform")]
+[node name="PontBas" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
 position = Vector2(2800, 2)
 taille = Vector2(300, 900)
 couleur = Color(0.4, 0.27, 0.15, 1)
@@ -124,7 +125,7 @@ position = Vector2(6450, 460)
 taille = Vector2(120, 80)
 couleur = Color(0.7, 0.5, 0.25, 1)
 
-[node name="PontBas2" parent="Niveau" instance=ExtResource("2_platform")]
+[node name="PontBas2" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
 position = Vector2(8000, 2)
 taille = Vector2(300, 900)
 couleur = Color(0.4, 0.27, 0.15, 1)
@@ -139,12 +140,12 @@ position = Vector2(9450, 420)
 taille = Vector2(140, 160)
 couleur = Color(0.7, 0.5, 0.25, 1)
 
-[node name="PontBas3" parent="Niveau" instance=ExtResource("2_platform")]
+[node name="PontBas3" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
 position = Vector2(11800, 2)
 taille = Vector2(300, 900)
 couleur = Color(0.4, 0.27, 0.15, 1)
 
-[node name="PontBas4" parent="Niveau" instance=ExtResource("2_platform")]
+[node name="PontBas4" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
 position = Vector2(12350, 2)
 taille = Vector2(300, 900)
 couleur = Color(0.4, 0.27, 0.15, 1)
@@ -155,13 +156,82 @@ taille = Vector2(120, 80)
 couleur = Color(0.7, 0.5, 0.25, 1)
 
 [node name="Locomotive" parent="Niveau" instance=ExtResource("10_wagon")]
-position = Vector2(16000, 570)
+position = Vector2(28600, 570)
 taille = Vector2(900, 140)
 modele = "locomotive"
 couleur = Color(0.15, 0.15, 0.17, 1)
 
+[node name="WagonGeant1" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(16100, 570)
+taille = Vector2(1200, 140)
+modele = "voyageurs"
+couleur = Color(0.5, 0.25, 0.15, 1)
+
+[node name="WagonGeant2" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(17500, 570)
+taille = Vector2(1200, 140)
+modele = "charbon"
+couleur = Color(0.3, 0.3, 0.32, 1)
+
+[node name="WagonGeant3" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(18900, 570)
+taille = Vector2(1200, 140)
+modele = "bestiaux"
+couleur = Color(0.55, 0.4, 0.2, 1)
+
+[node name="WagonGeant4" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(20300, 570)
+taille = Vector2(1200, 140)
+modele = "voyageurs"
+couleur = Color(0.5, 0.25, 0.15, 1)
+
+[node name="WagonGeant5" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(21700, 570)
+taille = Vector2(1200, 140)
+modele = "charbon"
+couleur = Color(0.3, 0.3, 0.32, 1)
+
+[node name="WagonGeant6" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(23100, 570)
+taille = Vector2(1200, 140)
+modele = "bestiaux"
+couleur = Color(0.55, 0.4, 0.2, 1)
+
+[node name="WagonGeant7" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(24500, 570)
+taille = Vector2(1200, 140)
+modele = "voyageurs"
+couleur = Color(0.5, 0.25, 0.15, 1)
+
+[node name="WagonGeant8" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(25900, 570)
+taille = Vector2(1200, 140)
+modele = "charbon"
+couleur = Color(0.3, 0.3, 0.32, 1)
+
+[node name="WagonGeant9" parent="Niveau" instance=ExtResource("10_wagon")]
+position = Vector2(27300, 570)
+taille = Vector2(1200, 140)
+modele = "bestiaux"
+couleur = Color(0.55, 0.4, 0.2, 1)
+
+[node name="PontBas5" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
+position = Vector2(20300, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="PontBas6" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
+position = Vector2(23100, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
+[node name="PontBas7" parent="Niveau" groups=["MurCassable"] instance=ExtResource("2_platform")]
+position = Vector2(25900, 2)
+taille = Vector2(300, 900)
+couleur = Color(0.4, 0.27, 0.15, 1)
+
 [node name="MurFin" parent="Niveau" instance=ExtResource("2_platform")]
-position = Vector2(16750, -200)
+position = Vector2(29350, -200)
 taille = Vector2(100, 2000)
 couleur = Color(0, 0, 0, 0)
 
@@ -240,6 +310,57 @@ position = Vector2(14400, 468)
 position = Vector2(15050, 468)
 direction = 1
 
+[node name="Bandit22" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(16000, 468)
+
+[node name="Bandit23" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(16400, 468)
+
+[node name="Bandit24" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(17900, 468)
+
+[node name="Bandit25" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(18700, 468)
+
+[node name="Bandit26" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(19100, 468)
+
+[node name="Bandit27" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(20000, 468)
+
+[node name="Bandit28" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(20600, 468)
+
+[node name="Bandit29" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(21500, 468)
+
+[node name="Bandit30" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(21900, 468)
+
+[node name="Bandit31" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(22800, 468)
+
+[node name="Bandit32" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(23400, 468)
+
+[node name="Bandit33" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(24300, 468)
+
+[node name="Bandit34" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(24700, 468)
+
+[node name="Bandit35" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(25600, 468)
+
+[node name="Bandit36" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(26200, 468)
+
+[node name="Bandit37" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(27100, 468)
+
+[node name="Bandit38" parent="Ennemis" instance=ExtResource("3_bandit")]
+position = Vector2(27500, 468)
+
 [node name="ElSalvadorDestructor" parent="." instance=ExtResource("7_poney")]
 position = Vector2(4300, 468)
 
@@ -275,11 +396,23 @@ position = Vector2(13450, 465)
 [node name="Bouteille10" parent="Bouteilles" instance=ExtResource("8_bouteille")]
 position = Vector2(15425, 300)
 
+[node name="Bouteille11" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(18900, 465)
+
+[node name="Bouteille12" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(24500, 465)
+
+[node name="Bouteille13" parent="Bouteilles" instance=ExtResource("8_bouteille")]
+position = Vector2(27300, 465)
+
+[node name="BonusGeant" parent="." instance=ExtResource("14_geant")]
+position = Vector2(17500, 468)
+
 [node name="TonneauDeWhisky" parent="." instance=ExtResource("13_tonneau")]
 position = Vector2(1900, 470)
 
 [node name="FinDuNiveau" parent="." instance=ExtResource("9_fin")]
-position = Vector2(16300, 468)
+position = Vector2(28900, 468)
 message = "Train sauvé ! (Enfin... presque.)"
 niveau_suivant = "res://Scenes/CinematiqueTrainDesert.tscn"
 

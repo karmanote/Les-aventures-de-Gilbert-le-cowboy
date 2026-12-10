@@ -22,6 +22,7 @@ Ce fichier explique où se trouve quoi, pour s'y retrouver quand on débute.
 | `kill_zone.gd` | Le vide sous le niveau : ce qui tombe dedans est puni. |
 | `bouteille.gd` | Une bouteille de whisky à ramasser. |
 | `tonneau.gd` | Un tonneau de whisky : le gros bonus. |
+| `bonus_geant.gd` | La boîte XXL : Gilbert devient géant. |
 | `onomatopee.gd` | Les « PAN ! » et « PAF ! » qui montent et s'effacent. |
 | `cactus.gd` | Un cactus du désert : il pique l'aura de Gilbert. |
 | `hud.gd` | Le texte en haut de l'écran (aura et whisky). |
@@ -96,6 +97,19 @@ Quand Gilbert le ramasse, la musique `musique_bonus` se lance et, **tant qu'elle
 - il est invincible (sauf s'il tombe dans le vide) et il devient tout doré.
 
 Tous les réglages sont en haut de `player.gd`, partie « Bonus du tonneau de whisky ».
+
+## Le bonus géant (la boîte XXL)
+
+Une boîte XXL est posée dans chaque niveau (`Prefabs/BonusGeant.tscn`), loin après le tonneau pour que les deux bonus ne se chevauchent jamais.
+Quand Gilbert la ramasse, la musique `musique_geant` se lance et, **tant qu'elle joue** :
+
+- Gilbert est 3 fois plus grand, et la caméra recule pour qu'on le voie en entier ;
+- il écrase tous les bandits qu'il touche ;
+- il casse les murs sous lesquels il fallait glisser ;
+- il est invincible (sauf s'il tombe dans le vide).
+
+Un mur devient cassable quand on le met dans le groupe **MurCassable** (onglet **Nœud > Groupes** dans Godot).
+Tous les réglages sont en haut de `player.gd`, partie « Bonus géant ».
 
 ## Écrire ou changer une cinématique
 
