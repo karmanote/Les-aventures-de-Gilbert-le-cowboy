@@ -32,8 +32,8 @@ const VOLUME_MUSIQUE = 0.0    # la musique à fond (mets un nombre négatif pour
 # Le volume d'un son en particulier, en plus du volume des bruitages.
 # Un son qui n'est pas dans la liste = volume normal (0).
 const VOLUME_DE_CHAQUE_SON = {
-	"tir": -10.0,           # le revolver était trop fort
-	"tir_derriere": -10.0,
+	"tir": -18.0,           # le revolver était trop fort (baissé deux fois)
+	"tir_derriere": -18.0,
 }
 
 # La musique de mort (en secondes)
