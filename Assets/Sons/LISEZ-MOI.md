@@ -81,7 +81,7 @@ Un nouveau personnage dans une cinématique ? Sa voix s'appelle `voix_` + son no
 
 | Fichier | Quand ça joue | Idée de meme |
 |---|---|---|
-| `musique_train` | Niveau 1, le train (et le niveau Test) | ✅ déjà là (*La Chevauchée des Walkyries*) |
+| `musique_train` | Niveau 1, le train (uniquement) | ✅ déjà là (*La Chevauchée des Walkyries*, à partir de 23 s) |
 | `musique_cinematique` | La cinématique après le train | *Yakety Sax* (Benny Hill) |
 | `musique_desert` | Niveau 2, le désert | Le sifflement du *Bon, la Brute et le Truand* |
 | `musique_poney` | Dès que Gilbert monte sur son poney | *Old Town Road* |

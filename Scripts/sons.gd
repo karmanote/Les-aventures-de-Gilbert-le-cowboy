@@ -51,7 +51,6 @@ const MUSIQUE_DE_CHAQUE_SCENE = {
 	"Train": "musique_train",
 	"CinematiqueTrainDesert": "musique_cinematique",
 	"Desert": "musique_desert",
-	"Test": "musique_train",
 }
 
 
